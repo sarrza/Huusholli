@@ -1,280 +1,447 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fi">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f7f4ed">
-  <title>Huusholli</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5f1e9">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>Meidän koti</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #f7f4ed;
-      --card: #fffefa;
-      --text: #45483f;
-      --muted: #929488;
-      --green: #aab9a3;
-      --blue: #c5d5df;
-      --lavender: #d9d2e3;
-      --border: #ebe8df;
+      --ink: #48483f;
+      --muted: #898779;
+      --paper: #f5f1e9;
+      --white: #fffefa;
+      --blue: #e7ebf5;
+      --sage: #e7eee1;
+      --lilac: #eee7f2;
+      --sand: #f3e9dc;
+      --pink: #f4e7e5;
+      --line: rgba(91, 83, 68, .10);
+      --shadow: 0 12px 28px rgba(89, 78, 57, .09), 0 3px 8px rgba(89, 78, 57, .05);
+      --shadow-soft: 0 7px 18px rgba(89, 78, 57, .07), inset 0 1px 0 rgba(255,255,255,.9);
+      --inset: inset 0 2px 5px rgba(92, 82, 64, .06), inset 0 -1px 0 rgba(255,255,255,.8);
+      --radius: 25px;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      background: var(--bg);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 10% 0%, rgba(255,255,255,.9), transparent 38%),
+        var(--paper);
+      font-family: "Nunito", "Arial Rounded MT Bold", system-ui, sans-serif;
+      font-size: 15px;
+      -webkit-font-smoothing: antialiased;
     }
-    header {
-      padding: 28px 22px 18px;
+    button, input, textarea, select { font: inherit; }
+    button { cursor: pointer; }
+    .app { width: min(100%, 900px); margin: 0 auto; padding: 22px 16px 42px; }
+    header { display:flex; align-items:center; justify-content:space-between; gap:12px; padding: 9px 3px 22px; }
+    .brand { min-width:0; }
+    h1 { margin:0; font-size: clamp(29px, 7vw, 39px); line-height:1.05; letter-spacing:-1.6px; font-weight:900; }
+    .tagline { color:var(--muted); font-size:13px; font-weight:700; margin-top:5px; letter-spacing:.1px; }
+    .icon-button {
+      border:0; width:44px; height:44px; border-radius:16px; color:#777366;
+      background:linear-gradient(145deg,#fffefa,#eee9df); box-shadow:var(--shadow-soft);
+      display:grid; place-items:center; font-size:19px;
     }
-    .eyebrow {
-      color: var(--muted);
-      font-size: 12px;
-      letter-spacing: 2px;
-      text-transform: uppercase;
+    .section { margin-bottom:18px; border:1px solid rgba(255,255,255,.8); border-radius:var(--radius); padding:17px; box-shadow:var(--shadow); }
+    .calendar-card { background:linear-gradient(145deg,#f0f2f8,#e3e7f1); }
+    .tasks-card { background:linear-gradient(145deg,#eff4e9,#e2eadc); }
+    .menu-card { background:linear-gradient(145deg,#f4eef7,#eae1ef); }
+    .shopping-card { background:linear-gradient(145deg,#f8f0e5,#f0e4d5); }
+    .section-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:13px; }
+    h2 { margin:0; font-size:20px; letter-spacing:-.4px; font-weight:900; }
+    .section-note { color:var(--muted); font-size:12px; font-weight:700; margin-top:2px; }
+    .calendar-nav { display:flex; align-items:center; gap:10px; }
+    .calendar-nav button, .small-button {
+      border:0; border-radius:13px; padding:8px 11px; color:#666457;
+      background:rgba(255,255,255,.7); box-shadow:var(--shadow-soft); font-weight:800;
     }
-    h1 {
-      font-family: Georgia, serif;
-      font-size: 34px;
-      font-weight: normal;
-      margin: 7px 0;
+    .week-days { display:grid; grid-template-columns:repeat(7,1fr); gap:7px; }
+    .day-chip {
+      border:0; border-radius:15px; padding:9px 2px 8px; min-width:0;
+      background:rgba(255,255,255,.46); color:#77798a; box-shadow:var(--inset);
     }
-    .subtitle { color: var(--muted); font-size: 14px; }
-    main { padding: 0 18px 110px; max-width: 650px; margin: auto; }
-    .welcome {
-      background: #e6ebe1;
-      border-radius: 22px;
-      padding: 21px;
-      margin-bottom: 20px;
+    .day-chip .dow { display:block; font-size:10px; font-weight:900; letter-spacing:.3px; }
+    .day-chip .date { display:block; font-size:16px; font-weight:900; margin-top:3px; }
+    .day-chip.selected { background:#fffefa; color:#515367; box-shadow:0 5px 12px rgba(86,88,112,.12), inset 0 1px 0 #fff; transform:translateY(-1px); }
+    .event-area { margin-top:13px; padding:12px; border-radius:17px; background:rgba(255,255,255,.5); box-shadow:var(--inset); }
+    .event-area-title { font-weight:900; font-size:13px; margin-bottom:7px; }
+    .event-row { display:flex; align-items:center; gap:8px; padding:7px 0; border-top:1px solid rgba(90,90,110,.09); }
+    .event-time { color:#77798a; font-size:12px; font-weight:900; min-width:43px; }
+    .event-name { flex:1; font-weight:700; font-size:13px; overflow-wrap:anywhere; }
+    .delete-mini { border:0; background:transparent; color:#9993a0; padding:3px 5px; font-size:17px; }
+    .inline-form { display:flex; gap:7px; margin-top:10px; }
+    input, textarea {
+      width:100%; min-width:0; border:1px solid rgba(100,91,76,.10); outline:none;
+      border-radius:13px; padding:10px 12px; color:var(--ink); background:rgba(255,255,255,.78);
+      box-shadow:var(--inset); font-size:14px;
     }
-    .welcome h2 {
-      font-family: Georgia, serif;
-      font-size: 23px;
-      font-weight: normal;
-      margin: 0 0 7px;
+    input:focus, textarea:focus { border-color:rgba(128,133,158,.45); box-shadow:0 0 0 3px rgba(160,166,190,.13), var(--inset); }
+    input::placeholder, textarea::placeholder { color:#aaa697; }
+    .add-button {
+      flex:0 0 auto; border:0; border-radius:13px; padding:0 15px; min-height:40px;
+      color:#fff; font-weight:900; background:linear-gradient(145deg,#929baf,#79839a);
+      box-shadow:0 5px 10px rgba(99,109,133,.2), inset 0 1px 0 rgba(255,255,255,.3);
     }
-    .welcome p { font-size: 13px; margin: 0; color: #687365; }
-    .section-title {
-      font-family: Georgia, serif;
-      font-size: 21px;
-      font-weight: normal;
-      margin: 25px 3px 13px;
+    .dashboard-grid { display:grid; grid-template-columns:1fr 1fr; gap:15px; align-items:start; }
+    .dashboard-grid .section { margin-bottom:0; min-width:0; }
+    .tasks-card .add-button { background:linear-gradient(145deg,#9aa88d,#7e9171); box-shadow:0 5px 10px rgba(103,125,87,.2); }
+    .menu-card .add-button { background:linear-gradient(145deg,#a594b2,#89799a); box-shadow:0 5px 10px rgba(128,105,145,.2); }
+    .shopping-card .add-button { background:linear-gradient(145deg,#b49a7b,#967b5e); box-shadow:0 5px 10px rgba(145,115,81,.2); }
+    .task-list, .shopping-list { list-style:none; padding:0; margin:0; }
+    .task-item, .shopping-item { display:flex; align-items:center; gap:8px; padding:8px 0; border-bottom:1px solid var(--line); }
+    .task-item:last-child, .shopping-item:last-child { border-bottom:0; }
+    .check {
+      appearance:none; -webkit-appearance:none; width:19px; height:19px; flex:0 0 19px; margin:0;
+      border-radius:7px; border:1.5px solid rgba(100,112,89,.38); background:rgba(255,255,255,.65);
+      box-shadow:inset 0 1px 2px rgba(70,70,50,.06);
     }
-    .grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
+    .check:checked { background:#839577; border-color:#839577; position:relative; }
+    .check:checked::after { content:"✓"; color:white; position:absolute; inset:-2px 0 0; text-align:center; font-size:14px; font-weight:900; }
+    .item-text { flex:1; min-width:0; font-size:13px; font-weight:750; overflow-wrap:anywhere; }
+    .done .item-text { text-decoration:line-through; opacity:.48; }
+    .remove-button { border:0; background:transparent; color:#9b9688; font-size:17px; padding:2px 4px; }
+    .empty { color:#928e80; font-size:12px; font-weight:700; padding:8px 0; }
+    .menu-week-nav { display:flex; justify-content:space-between; align-items:center; gap:5px; margin-bottom:10px; }
+    .menu-week-nav strong { font-size:12px; }
+    .menu-day { background:rgba(255,255,255,.54); border-radius:15px; padding:10px; margin-bottom:8px; box-shadow:var(--inset); }
+    .menu-day:last-child { margin-bottom:0; }
+    .menu-day-head { display:flex; align-items:center; justify-content:space-between; gap:5px; margin-bottom:6px; }
+    .menu-day-name { font-size:11px; font-weight:900; color:#81748a; letter-spacing:.3px; }
+    .meal-entry { padding:7px 0; border-top:1px solid rgba(120,105,130,.10); }
+    .meal-title { font-size:13px; font-weight:900; overflow-wrap:anywhere; }
+    .meal-ingredients { font-size:11px; line-height:1.4; color:#8d8292; margin-top:2px; overflow-wrap:anywhere; }
+    .meal-actions { display:flex; gap:6px; align-items:center; margin-top:6px; }
+    .meal-actions button { border:0; background:rgba(255,255,255,.72); color:#81738b; border-radius:9px; padding:5px 7px; font-size:10px; font-weight:900; }
+    .meal-form { display:grid; gap:6px; margin-top:7px; }
+    .meal-form input { padding:8px 9px; font-size:12px; }
+    .meal-form .add-button { min-height:34px; font-size:12px; }
+    .shopping-tools { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:12px; }
+    .shopping-tools button { border:0; border-radius:12px; padding:9px 11px; font-size:12px; font-weight:900; color:#80694f; background:rgba(255,255,255,.72); box-shadow:var(--shadow-soft); }
+    .shopping-tools .primary { color:white; background:linear-gradient(145deg,#b49a7b,#967b5e); }
+    .shopping-foot { display:flex; justify-content:space-between; align-items:center; margin-top:10px; color:#95836c; font-size:11px; font-weight:800; }
+    .settings-panel { display:none; background:#fffefa; border-radius:20px; padding:15px; margin:0 0 16px; box-shadow:var(--shadow); }
+    .settings-panel.open { display:block; }
+    .settings-panel label { display:block; font-size:12px; font-weight:900; margin-bottom:7px; }
+    .settings-panel .inline-form { margin-top:0; }
+    .footer-note { text-align:center; color:#aaa394; font-size:11px; padding:12px 0 0; }
+    @media (max-width:620px) {
+      .app { padding:17px 13px 34px; }
+      .section { padding:14px; border-radius:23px; }
+      .dashboard-grid { gap:11px; }
+      .dashboard-grid .section { padding:12px 10px; }
+      h2 { font-size:18px; }
+      .inline-form { gap:5px; }
+      .inline-form input { padding:9px 9px; font-size:12px; }
+      .add-button { padding:0 11px; font-size:13px; }
+      .menu-week-nav button { padding:7px 8px; }
     }
-    .tile, .panel {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 19px;
-      padding: 17px;
+    @media (max-width:370px) {
+      .dashboard-grid { grid-template-columns:1fr; }
+      .dashboard-grid .section { padding:15px; }
     }
-    .tile { min-height: 120px; cursor: pointer; }
-    .tile .emoji { font-size: 25px; }
-    .tile h3 { margin: 12px 0 4px; font-size: 15px; }
-    .tile p { margin: 0; color: var(--muted); font-size: 12px; }
-    .panel { margin-bottom: 12px; }
-    .item {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 11px 0;
-      border-bottom: 1px solid var(--border);
-      font-size: 14px;
-    }
-    .item:last-child { border: 0; }
-    .item input { accent-color: #82977c; width: 18px; height: 18px; }
-    .done { text-decoration: line-through; color: var(--muted); }
-    button {
-      border: 0;
-      background: var(--green);
-      color: #fff;
-      padding: 11px 16px;
-      border-radius: 13px;
-      font-size: 13px;
-      cursor: pointer;
-    }
-    .add-row { display: flex; gap: 8px; margin-top: 12px; }
-    .add-row input {
-      min-width: 0;
-      flex: 1;
-      border: 1px solid var(--border);
-      background: #fff;
-      padding: 12px;
-      border-radius: 12px;
-      font-size: 14px;
-    }
-    nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: rgba(255,254,250,.96);
-      border-top: 1px solid var(--border);
-      display: flex;
-      justify-content: space-around;
-      padding: 10px 4px calc(10px + env(safe-area-inset-bottom));
-      z-index: 5;
-    }
-    nav button {
-      background: transparent;
-      color: var(--muted);
-      padding: 7px 5px;
-      font-size: 11px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-    }
-    nav button.active { color: #71866c; }
-    nav span { font-size: 20px; }
-    .page { display: none; }
-    .page.active { display: block; }
-    .hint { color: var(--muted); font-size: 12px; line-height: 1.5; }
-    .day { color: #82977c; font-size: 12px; margin-bottom: 5px; }
   </style>
 </head>
 <body>
-  <header>
-    <div class="eyebrow">MEIDÄN YHTEINEN KOTI</div>
-    <h1>Huusholli 🌿</h1>
-    <div class="subtitle">Arjen pienet ja suuret asiat yhdessä.</div>
-  </header>
+  <main class="app">
+    <header>
+      <div class="brand">
+        <h1 id="householdTitle">meidän koti ♡</h1>
+        <div class="tagline">Yhteinen koti, yhteinen arki</div>
+      </div>
+      <button class="icon-button" id="settingsToggle" aria-label="Asetukset" title="Asetukset">⚙</button>
+    </header>
 
-  <main>
-    <section id="home" class="page active">
-      <div class="welcome">
-        <h2>Hei, tervetuloa kotiin!</h2>
-        <p>Tehdään arjesta vähän sujuvampaa, yhdessä.</p>
+    <section class="settings-panel" id="settingsPanel">
+      <label for="householdName">Oman huushollin nimi</label>
+      <div class="inline-form">
+        <input id="householdName" maxlength="35" placeholder="Esim. Kotikolo">
+        <button class="add-button" id="saveHousehold">Tallenna</button>
       </div>
-      <div class="section-title">Mitä tänään tapahtuu?</div>
-      <div class="panel">
-        <div class="day" id="today"></div>
-        <p class="hint">Tulevat kalenterimerkinnät näkyvät tässä, kun lisäämme kalenterin.</p>
+    </section>
+
+    <section class="section calendar-card">
+      <div class="section-head">
+        <div>
+          <h2>Kalenteri</h2>
+          <div class="section-note">Viikon menot ja muistettavat päivät</div>
+        </div>
+        <div class="calendar-nav">
+          <button id="prevWeek" aria-label="Edellinen viikko">‹</button>
+          <button id="nextWeek" aria-label="Seuraava viikko">›</button>
+        </div>
       </div>
-      <div class="section-title">Huushollin työkalut</div>
-      <div class="grid">
-        <div class="tile" onclick="showPage('calendar')">
-          <div class="emoji">🗓️</div><h3>Kalenteri</h3><p>Yhteiset menot</p>
-        </div>
-        <div class="tile" onclick="showPage('tasks')">
-          <div class="emoji">☑️</div><h3>Tehtävälista</h3><p>Arjen askareet</p>
-        </div>
-        <div class="tile" onclick="showPage('meals')">
-          <div class="emoji">🥗</div><h3>Ruokalista</h3><p>Viikon ateriat</p>
-        </div>
-        <div class="tile" onclick="showPage('shopping')">
-          <div class="emoji">🛒</div><h3>Kauppalista</h3><p>Mitä kaupasta tarvitaan?</p>
+      <div class="section-head" style="margin-bottom:10px">
+        <strong id="calendarMonth" style="font-size:13px"></strong>
+        <span class="section-note">Valitse päivä</span>
+      </div>
+      <div class="week-days" id="weekDays"></div>
+      <div class="event-area">
+        <div class="event-area-title" id="selectedDateTitle">Päivän tapahtumat</div>
+        <div id="eventList"></div>
+        <div class="inline-form">
+          <input id="eventTime" type="time" aria-label="Tapahtuman kellonaika" style="max-width:105px">
+          <input id="eventName" placeholder="Lisää tapahtuma..." maxlength="80">
+          <button class="add-button" id="addEvent">+</button>
         </div>
       </div>
     </section>
 
-    <section id="calendar" class="page">
-      <div class="section-title">Yhteinen kalenteri 🗓️</div>
-      <div class="panel">
-        <p>Kalenterinäkymä</p>
-        <p class="hint">Tähän rakennetaan kuukausi- ja viikkonäkymä sekä tapahtumien lisäys ja iPhone-kalenterin synkronointi.</p>
-      </div>
-    </section>
-
-    <section id="tasks" class="page">
-      <div class="section-title">Tehtävälista ☑️</div>
-      <div class="panel">
-        <div id="taskList"></div>
-        <div class="add-row">
-          <input id="taskInput" placeholder="Lisää uusi tehtävä...">
-          <button onclick="addItem('task')">Lisää</button>
+    <div class="dashboard-grid">
+      <section class="section tasks-card">
+        <div class="section-head">
+          <div><h2>Tehtävät</h2><div class="section-note">Yhteiset askareet</div></div>
+          <span aria-hidden="true">✿</span>
         </div>
-      </div>
-    </section>
-
-    <section id="meals" class="page">
-      <div class="section-title">Viikon ruokalista 🥗</div>
-      <div class="panel" id="mealList">
-        <p class="hint">Suunnitellaan viikon ruoat yhdessä.</p>
-      </div>
-      <div class="panel">
-        <div class="add-row">
-          <input id="mealInput" placeholder="Lisää viikon ruoka...">
-          <button onclick="addItem('meal')">Lisää</button>
+        <ul class="task-list" id="taskList"></ul>
+        <div class="inline-form">
+          <input id="taskInput" placeholder="Uusi tehtävä..." maxlength="100">
+          <button class="add-button" id="addTask">+</button>
         </div>
-        <p class="hint">Päiväkohtainen ruokalistan muokkaus lisätään seuraavassa vaiheessa.</p>
-      </div>
-    </section>
+      </section>
 
-    <section id="shopping" class="page">
-      <div class="section-title">Kauppalista 🛒</div>
-      <div class="panel">
-        <div id="shoppingList"></div>
-        <div class="add-row">
-          <input id="shoppingInput" placeholder="Lisää ostettava tuote...">
-          <button onclick="addItem('shopping')">Lisää</button>
+      <section class="section menu-card">
+        <div class="section-head">
+          <div><h2>Menu</h2><div class="section-note">Viikon meal planner</div></div>
+          <span aria-hidden="true">♡</span>
         </div>
+        <div class="menu-week-nav">
+          <button class="small-button" id="menuPrev">‹</button>
+          <strong id="menuWeekLabel"></strong>
+          <button class="small-button" id="menuNext">›</button>
+        </div>
+        <div id="mealPlanner"></div>
+        <div class="shopping-tools">
+          <button class="primary" id="makeShoppingList">Luo kauppalista menusta</button>
+        </div>
+        <div class="section-note" style="margin-top:7px">Raaka-aineet siirtyvät listalle vain, kun itse valitset tämän.</div>
+      </section>
+    </div>
+
+    <section class="section shopping-card" style="margin-top:18px">
+      <div class="section-head">
+        <div><h2>Kauppalista</h2><div class="section-note">Lisää tuotteita itse tai tuo ne menusta</div></div>
+        <span aria-hidden="true">🛒</span>
+      </div>
+      <ul class="shopping-list" id="shoppingList"></ul>
+      <div class="inline-form">
+        <input id="shoppingInput" placeholder="Lisää tuote kauppalistalle..." maxlength="100">
+        <button class="add-button" id="addShopping">+</button>
+      </div>
+      <div class="shopping-foot">
+        <span id="shoppingCount">0 tuotetta</span>
+        <button class="small-button" id="clearBought">Poista ostetut</button>
       </div>
     </section>
+    <div class="footer-note">Pienet asiat yhdessä, arki vähän kevyemmäksi ♡</div>
   </main>
 
-  <nav>
-    <button class="active" data-page="home" onclick="showPage('home')"><span>⌂</span>Koti</button>
-    <button data-page="calendar" onclick="showPage('calendar')"><span>▦</span>Kalenteri</button>
-    <button data-page="tasks" onclick="showPage('tasks')"><span>☑</span>Tehtävät</button>
-    <button data-page="meals" onclick="showPage('meals')"><span>♡</span>Ruokalista</button>
-    <button data-page="shopping" onclick="showPage('shopping')"><span>🛒</span>Kauppa</button>
-  </nav>
-
   <script>
-    const data = { task: [], meal: [], shopping: [] };
+    const STORAGE_KEY = "huusholli-v3";
+    const DAYS = ["Su","Ma","Ti","Ke","To","Pe","La"];
+    const LONG_DAYS = ["Sunnuntai","Maanantai","Tiistai","Keskiviikko","Torstai","Perjantai","Lauantai"];
+    const defaultState = {
+      householdName: "meidän koti",
+      tasks: [],
+      shopping: [],
+      events: [],
+      meals: {}
+    };
+    let state = loadState();
+    let calendarWeekOffset = 0;
+    let menuWeekOffset = 0;
+    let selectedDate = dateKey(new Date());
 
-    function showPage(id) {
-      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-      document.getElementById(id).classList.add('active');
-      document.querySelectorAll('nav button').forEach(b =>
-        b.classList.toggle('active', b.dataset.page === id)
-      );
-      window.scrollTo(0, 0);
+    function loadState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+        return { ...defaultState, ...saved,
+          tasks: Array.isArray(saved.tasks) ? saved.tasks : [],
+          shopping: Array.isArray(saved.shopping) ? saved.shopping : [],
+          events: Array.isArray(saved.events) ? saved.events : [],
+          meals: saved.meals && typeof saved.meals === "object" ? saved.meals : {}
+        };
+      } catch { return structuredClone(defaultState); }
     }
-
-    function addItem(type) {
-      const input = document.getElementById(type + 'Input');
-      const value = input.value.trim();
-      if (!value) return;
-      data[type].push({ text: value, done: false });
-      input.value = '';
-      render(type);
+    function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    function dateKey(date) {
+      const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
     }
-
-    function toggleItem(type, index) {
-      data[type][index].done = !data[type][index].done;
-      render(type);
+    function fromKey(key) { const [y,m,d] = key.split("-").map(Number); return new Date(y,m-1,d); }
+    function mondayOf(date) {
+      const d = new Date(date.getFullYear(),date.getMonth(),date.getDate());
+      const shift = (d.getDay()+6)%7; d.setDate(d.getDate()-shift); return d;
     }
-
-    function render(type) {
-      const target = document.getElementById(
-        type === 'task' ? 'taskList' :
-        type === 'meal' ? 'mealList' : 'shoppingList'
-      );
-      target.innerHTML = '';
-      data[type].forEach((item, index) => {
-        const row = document.createElement('div');
-        row.className = 'item';
-        const check = document.createElement('input');
-        check.type = 'checkbox';
-        check.checked = item.done;
-        check.addEventListener('change', () => toggleItem(type, index));
-        const label = document.createElement('span');
-        label.textContent = item.text;
-        if (item.done) label.className = 'done';
-        row.append(check, label);
-        target.appendChild(row);
+    function weekStart(offset) { const d = mondayOf(new Date()); d.setDate(d.getDate()+offset*7); return d; }
+    function fmtDate(date, opts={day:"numeric",month:"numeric"}) {
+      return new Intl.DateTimeFormat("fi-FI",opts).format(date);
+    }
+    function escapeHTML(value) {
+      return String(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+    }
+    function renderHeader() {
+      document.getElementById("householdTitle").textContent = `${state.householdName || "meidän koti"} ♡`;
+      document.getElementById("householdName").value = state.householdName || "";
+    }
+    function renderCalendar() {
+      const start = weekStart(calendarWeekOffset);
+      const monthLabel = new Intl.DateTimeFormat("fi-FI",{month:"long",year:"numeric"}).format(start);
+      document.getElementById("calendarMonth").textContent = monthLabel.charAt(0).toUpperCase()+monthLabel.slice(1);
+      const days = document.getElementById("weekDays");
+      days.innerHTML = "";
+      for (let i=0;i<7;i++) {
+        const d = new Date(start); d.setDate(start.getDate()+i);
+        const key = dateKey(d);
+        const btn = document.createElement("button");
+        btn.className = "day-chip" + (key===selectedDate ? " selected" : "");
+        btn.innerHTML = `<span class="dow">${["MA","TI","KE","TO","PE","LA","SU"][i]}</span><span class="date">${d.getDate()}</span>`;
+        btn.addEventListener("click",()=>{ selectedDate=key; renderCalendar(); });
+        days.appendChild(btn);
+      }
+      const selected = fromKey(selectedDate);
+      document.getElementById("selectedDateTitle").textContent = `${LONG_DAYS[selected.getDay()]} ${fmtDate(selected,{day:"numeric",month:"long"})}`;
+      const events = state.events.filter(e=>e.date===selectedDate).sort((a,b)=>(a.time||"").localeCompare(b.time||""));
+      const list = document.getElementById("eventList");
+      list.innerHTML = events.length ? "" : '<div class="empty">Ei vielä tapahtumia tälle päivälle.</div>';
+      events.forEach(event=>{
+        const row=document.createElement("div"); row.className="event-row";
+        row.innerHTML=`<span class="event-time">${escapeHTML(event.time || "—")}</span><span class="event-name">${escapeHTML(event.name)}</span><button class="delete-mini" aria-label="Poista tapahtuma">×</button>`;
+        row.querySelector("button").addEventListener("click",()=>{state.events=state.events.filter(e=>e.id!==event.id);save();renderCalendar();});
+        list.appendChild(row);
       });
     }
+    function renderTasks() {
+      const list=document.getElementById("taskList"); list.innerHTML="";
+      if (!state.tasks.length) list.innerHTML='<li class="empty">Ei tehtäviä vielä – lisää ensimmäinen.</li>';
+      state.tasks.forEach(task=>{
+        const li=document.createElement("li"); li.className="task-item"+(task.done?" done":"");
+        li.innerHTML=`<input class="check" type="checkbox" ${task.done?"checked":""} aria-label="Merkitse tehdyksi"><span class="item-text">${escapeHTML(task.text)}</span><button class="remove-button" aria-label="Poista tehtävä">×</button>`;
+        li.querySelector("input").addEventListener("change",e=>{task.done=e.target.checked;save();renderTasks();});
+        li.querySelector("button").addEventListener("click",()=>{state.tasks=state.tasks.filter(t=>t.id!==task.id);save();renderTasks();});
+        list.appendChild(li);
+      });
+    }
+    function weekKey(date) { return dateKey(mondayOf(date)); }
+    function renderMeals() {
+      const start=weekStart(menuWeekOffset);
+      const end=new Date(start); end.setDate(start.getDate()+6);
+      document.getElementById("menuWeekLabel").textContent=`${fmtDate(start)} – ${fmtDate(end)}`;
+      const wrap=document.getElementById("mealPlanner"); wrap.innerHTML="";
+      for(let i=0;i<7;i++){
+        const d=new Date(start); d.setDate(start.getDate()+i);
+        const key=dateKey(d);
+        const meals=state.meals[key] || [];
+        const day=document.createElement("div"); day.className="menu-day";
+        day.innerHTML=`<div class="menu-day-head"><span class="menu-day-name">${["MAANANTAI","TIISTAI","KESKIVIIKKO","TORSTAI","PERJANTAI","LAUANTAI","SUNNUNTAI"][i]} ${d.getDate()}.${d.getMonth()+1}.</span><span class="section-note">${meals.length ? meals.length+" ateriaa" : ""}</span></div><div class="meal-entries"></div><div class="meal-form"><input class="meal-name" placeholder="Aterian nimi..." maxlength="80"><input class="meal-ingredients" placeholder="Raaka-aineet pilkuilla eroteltuna..." maxlength="300"><button class="add-button">Lisää ateria</button></div>`;
+        const entries=day.querySelector(".meal-entries");
+        if(!meals.length) entries.innerHTML='<div class="empty">Ei suunniteltuja aterioita.</div>';
+        meals.forEach(meal=>{
+          const entry=document.createElement("div"); entry.className="meal-entry";
+          entry.innerHTML=`<div class="meal-title">${escapeHTML(meal.name)}</div><div class="meal-ingredients">${meal.ingredients.length ? escapeHTML(meal.ingredients.join(", ")) : "Ei kirjattuja raaka-aineita"}</div><div class="meal-actions"><button class="edit-meal">Muokkaa</button><button class="delete-meal">Poista</button></div>`;
+          entry.querySelector(".edit-meal").addEventListener("click",()=>{
+            const newName=prompt("Aterian nimi",meal.name); if(newName===null) return;
+            const newIngredients=prompt("Raaka-aineet pilkuilla eroteltuna",meal.ingredients.join(", ")); if(newIngredients===null) return;
+            meal.name=newName.trim() || meal.name;
+            meal.ingredients=newIngredients.split(",").map(x=>x.trim()).filter(Boolean);
+            save();renderMeals();
+          });
+          entry.querySelector(".delete-meal").addEventListener("click",()=>{
+            if(!confirm("Poistetaanko ateria menusta?")) return;
+            state.meals[key]=meals.filter(m=>m.id!==meal.id); save();renderMeals();
+          });
+          entries.appendChild(entry);
+        });
+        day.querySelector(".add-button").addEventListener("click",()=>{
+          const name=day.querySelector(".meal-name").value.trim();
+          const ingredients=day.querySelector(".meal-ingredients").value.split(",").map(x=>x.trim()).filter(Boolean);
+          if(!name){day.querySelector(".meal-name").focus();return;}
+          if(!state.meals[key]) state.meals[key]=[];
+          state.meals[key].push({id:makeId(),name,ingredients});
+          save();renderMeals();
+        });
+        wrap.appendChild(day);
+      }
+    }
+    function renderShopping() {
+      const list=document.getElementById("shoppingList"); list.innerHTML="";
+      if(!state.shopping.length) list.innerHTML='<li class="empty">Kauppalista on vielä tyhjä. Voit lisätä tuotteita itse tai tuoda niitä menusta.</li>';
+      state.shopping.forEach(item=>{
+        const li=document.createElement("li"); li.className="shopping-item"+(item.done?" done":"");
+        li.innerHTML=`<input class="check" type="checkbox" ${item.done?"checked":""} aria-label="Merkitse ostetuksi"><span class="item-text">${escapeHTML(item.text)}</span><button class="remove-button" aria-label="Poista tuote">×</button>`;
+        li.querySelector("input").addEventListener("change",e=>{item.done=e.target.checked;save();renderShopping();});
+        li.querySelector("button").addEventListener("click",()=>{state.shopping=state.shopping.filter(x=>x.id!==item.id);save();renderShopping();});
+        list.appendChild(li);
+      });
+      const remaining=state.shopping.filter(x=>!x.done).length;
+      document.getElementById("shoppingCount").textContent=`${remaining} ostettavaa · ${state.shopping.length} yhteensä`;
+    }
+    function makeId(){return `${Date.now()}-${Math.random().toString(16).slice(2)}`;}
+    function addTask(){
+      const input=document.getElementById("taskInput"), text=input.value.trim(); if(!text)return;
+      state.tasks.push({id:makeId(),text,done:false});input.value="";save();renderTasks();
+    }
+    function addShopping(){
+      const input=document.getElementById("shoppingInput"), text=input.value.trim();if(!text)return;
+      state.shopping.push({id:makeId(),text,done:false});input.value="";save();renderShopping();
+    }
+    function addEvent(){
+      const name=document.getElementById("eventName"), time=document.getElementById("eventTime");
+      if(!name.value.trim())return;
+      state.events.push({id:makeId(),date:selectedDate,time:time.value,name:name.value.trim()});
+      name.value="";time.value="";save();renderCalendar();
+    }
+    function importMenuIngredients(){
+      const start=weekStart(menuWeekOffset);
+      const added=[];
+      for(let i=0;i<7;i++){
+        const d=new Date(start);d.setDate(start.getDate()+i);
+        (state.meals[dateKey(d)]||[]).forEach(meal=>meal.ingredients.forEach(ingredient=>added.push(ingredient)));
+      }
+      if(!added.length){alert("Tämän viikon menuun ei ole lisätty raaka-aineita.");return;}
+      const existing=new Set(state.shopping.map(x=>x.text.trim().toLocaleLowerCase("fi")));
+      let count=0;
+      added.forEach(text=>{
+        const normalized=text.trim().toLocaleLowerCase("fi");
+        if(normalized && !existing.has(normalized)){
+          state.shopping.push({id:makeId(),text:text.trim(),done:false});
+          existing.add(normalized);count++;
+        }
+      });
+      save();renderShopping();
+      alert(count ? `${count} tuotetta lisättiin kauppalistalle. Voit täydentää listaa vapaasti.` : "Kaikki menun raaka-aineet löytyivät jo kauppalistalta.");
+    }
 
-    document.getElementById('today').textContent =
-      new Intl.DateTimeFormat('fi-FI', {
-        weekday: 'long', day: 'numeric', month: 'long'
-      }).format(new Date());
+    document.getElementById("settingsToggle").addEventListener("click",()=>document.getElementById("settingsPanel").classList.toggle("open"));
+    document.getElementById("saveHousehold").addEventListener("click",()=>{
+      const value=document.getElementById("householdName").value.trim();
+      if(!value)return;
+      state.householdName=value;save();renderHeader();document.getElementById("settingsPanel").classList.remove("open");
+    });
+    document.getElementById("prevWeek").addEventListener("click",()=>{calendarWeekOffset--;const d=weekStart(calendarWeekOffset);selectedDate=dateKey(d);renderCalendar();});
+    document.getElementById("nextWeek").addEventListener("click",()=>{calendarWeekOffset++;const d=weekStart(calendarWeekOffset);selectedDate=dateKey(d);renderCalendar();});
+    document.getElementById("menuPrev").addEventListener("click",()=>{menuWeekOffset--;renderMeals();});
+    document.getElementById("menuNext").addEventListener("click",()=>{menuWeekOffset++;renderMeals();});
+    document.getElementById("addTask").addEventListener("click",addTask);
+    document.getElementById("taskInput").addEventListener("keydown",e=>{if(e.key==="Enter")addTask();});
+    document.getElementById("addShopping").addEventListener("click",addShopping);
+    document.getElementById("shoppingInput").addEventListener("keydown",e=>{if(e.key==="Enter")addShopping();});
+    document.getElementById("addEvent").addEventListener("click",addEvent);
+    document.getElementById("eventName").addEventListener("keydown",e=>{if(e.key==="Enter")addEvent();});
+    document.getElementById("makeShoppingList").addEventListener("click",importMenuIngredients);
+    document.getElementById("clearBought").addEventListener("click",()=>{
+      state.shopping=state.shopping.filter(x=>!x.done);save();renderShopping();
+    });
+
+    renderHeader();renderCalendar();renderTasks();renderMeals();renderShopping();
   </script>
 </body>
 </html>
