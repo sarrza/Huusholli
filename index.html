@@ -132,6 +132,25 @@
     .settings-panel.open { display:block; }
     .settings-panel label { display:block; font-size:12px; font-weight:900; margin-bottom:7px; }
     .settings-panel .inline-form { margin-top:0; }
+    .main-nav { display:grid; grid-template-columns:repeat(5,1fr); gap:7px; margin:0 0 17px; }
+    .main-nav button { border:0; border-radius:14px; padding:10px 4px; background:rgba(255,255,255,.62); color:#817d70; font-size:11px; font-weight:900; box-shadow:var(--shadow-soft); }
+    .main-nav button.active { background:#fffefa; color:#5f6275; box-shadow:0 5px 13px rgba(89,78,57,.10), inset 0 1px 0 white; }
+    .page-view { display:none; }
+    .page-view.active { display:block; }
+    .open-page { border:0; border-radius:11px; padding:7px 10px; background:rgba(255,255,255,.7); color:#777366; font-size:11px; font-weight:900; box-shadow:var(--shadow-soft); }
+    .detail-intro { color:var(--muted); font-size:13px; font-weight:700; margin:-5px 0 14px; }
+    .month-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:5px; }
+    .month-cell { min-height:54px; border:0; border-radius:12px; padding:6px 2px; background:rgba(255,255,255,.55); color:var(--ink); font-weight:800; font-size:13px; box-shadow:var(--inset); }
+    .month-cell.muted { opacity:.35; }
+    .month-cell.today { outline:2px solid #9aa4bb; }
+    .month-cell.chosen { background:#fffefa; box-shadow:0 4px 10px rgba(80,80,100,.13); }
+    .month-cell.has-events:after { content:'•'; display:block; color:#929bb1; line-height:8px; }
+    .month-labels { display:grid; grid-template-columns:repeat(7,1fr); text-align:center; color:var(--muted); font-size:10px; font-weight:900; margin-bottom:5px; }
+    .detail-list { margin-top:10px; }
+    .detail-list .task-item, .detail-list .shopping-item { padding:11px 2px; }
+    .detail-list .item-text { font-size:14px; }
+    .page-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+    .page-actions button { border:0; border-radius:12px; padding:10px 13px; color:#776d60; background:rgba(255,255,255,.76); box-shadow:var(--shadow-soft); font-weight:900; font-size:12px; }
     .footer-note { text-align:center; color:#aaa394; font-size:11px; padding:12px 0 0; }
     @media (max-width:620px) {
       .app { padding:17px 13px 34px; }
@@ -168,16 +187,22 @@
       </div>
     </section>
 
+    <nav class="main-nav" aria-label="Sovelluksen osiot">
+      <button class="active" data-page="home">Koti</button>
+      <button data-page="calendar">Kalenteri</button>
+      <button data-page="tasks">Tehtävät</button>
+      <button data-page="menu">Menu</button>
+      <button data-page="shopping">Ostokset</button>
+    </nav>
+
+    <div id="homePage" class="page-view active">
     <section class="section calendar-card">
       <div class="section-head">
         <div>
           <h2>Kalenteri</h2>
           <div class="section-note">Viikon menot ja muistettavat päivät</div>
         </div>
-        <div class="calendar-nav">
-          <button id="prevWeek" aria-label="Edellinen viikko">‹</button>
-          <button id="nextWeek" aria-label="Seuraava viikko">›</button>
-        </div>
+        <div class="calendar-nav"><button id="prevWeek" aria-label="Edellinen viikko">‹</button><button id="nextWeek" aria-label="Seuraava viikko">›</button><button class="open-page" data-open-page="calendar">Kuukausi →</button></div>
       </div>
       <div class="section-head" style="margin-bottom:10px">
         <strong id="calendarMonth" style="font-size:13px"></strong>
@@ -187,11 +212,6 @@
       <div class="event-area">
         <div class="event-area-title" id="selectedDateTitle">Päivän tapahtumat</div>
         <div id="eventList"></div>
-        <div class="inline-form">
-          <input id="eventTime" type="time" aria-label="Tapahtuman kellonaika" style="max-width:105px">
-          <input id="eventName" placeholder="Lisää tapahtuma..." maxlength="80">
-          <button class="add-button" id="addEvent">+</button>
-        </div>
       </div>
     </section>
 
@@ -199,47 +219,63 @@
       <section class="section tasks-card">
         <div class="section-head">
           <div><h2>Tehtävät</h2><div class="section-note">Yhteiset askareet</div></div>
-          <span aria-hidden="true">✿</span>
+          <button class="open-page" data-open-page="tasks">Avaa kaikki →</button>
         </div>
         <ul class="task-list" id="taskList"></ul>
-        <div class="inline-form">
-          <input id="taskInput" placeholder="Uusi tehtävä..." maxlength="100">
-          <button class="add-button" id="addTask">+</button>
-        </div>
       </section>
 
       <section class="section menu-card">
         <div class="section-head">
-          <div><h2>Menu</h2><div class="section-note">Viikon meal planner</div></div>
-          <span aria-hidden="true">♡</span>
+          <div><h2>Menu</h2><div class="section-note">Tämän päivän ateriat</div></div>
+          <button class="open-page" data-open-page="menu">Avaa viikko →</button>
         </div>
-        <div class="menu-week-nav">
-          <button class="small-button" id="menuPrev">‹</button>
-          <strong id="menuWeekLabel"></strong>
-          <button class="small-button" id="menuNext">›</button>
-        </div>
-        <div id="mealPlanner"></div>
-        <div class="shopping-tools">
-          <button class="primary" id="makeShoppingList">Luo kauppalista menusta</button>
-        </div>
-        <div class="section-note" style="margin-top:7px">Raaka-aineet siirtyvät listalle vain, kun itse valitset tämän.</div>
+        <div id="menuToday"></div>
       </section>
     </div>
 
     <section class="section shopping-card" style="margin-top:18px">
       <div class="section-head">
         <div><h2>Kauppalista</h2><div class="section-note">Lisää tuotteita itse tai tuo ne menusta</div></div>
-        <span aria-hidden="true">🛒</span>
+        <button class="open-page" data-open-page="shopping">Avaa lista →</button>
       </div>
       <ul class="shopping-list" id="shoppingList"></ul>
-      <div class="inline-form">
-        <input id="shoppingInput" placeholder="Lisää tuote kauppalistalle..." maxlength="100">
-        <button class="add-button" id="addShopping">+</button>
-      </div>
-      <div class="shopping-foot">
-        <span id="shoppingCount">0 tuotetta</span>
-        <button class="small-button" id="clearBought">Poista ostetut</button>
-      </div>
+      <div class="shopping-foot"><span id="shoppingCount">0 tuotetta</span></div>
+    </section>
+    </div>
+
+    <section id="calendarPage" class="page-view">
+      <section class="section calendar-card">
+        <div class="section-head"><div><h2>Kalenteri</h2><div class="section-note">Kuukausi- ja viikkonäkymä</div></div><div class="calendar-nav"><button id="monthPrev">‹</button><strong id="monthTitle"></strong><button id="monthNext">›</button></div></div>
+        <div class="month-labels"><span>MA</span><span>TI</span><span>KE</span><span>TO</span><span>PE</span><span>LA</span><span>SU</span></div>
+        <div class="month-grid" id="monthGrid"></div>
+        <div class="event-area"><div class="event-area-title" id="detailDateTitle">Valitse päivä</div><div id="detailEventList"></div>
+          <div class="inline-form"><input id="detailEventTime" type="time" aria-label="Tapahtuman kellonaika" style="max-width:105px"><input id="detailEventName" placeholder="Lisää tapahtuma..." maxlength="80"><button class="add-button" id="detailAddEvent">+</button></div>
+        </div>
+      </section>
+    </section>
+
+    <section id="tasksPage" class="page-view">
+      <section class="section tasks-card"><div class="section-head"><div><h2>Tehtävät</h2><div class="section-note">Kaikki yhteiset askareet</div></div></div>
+        <div class="inline-form"><input id="taskInputFull" placeholder="Uusi tehtävä..." maxlength="100"><button class="add-button" id="addTaskFull">Lisää</button></div>
+        <ul class="task-list detail-list" id="taskListFull"></ul>
+      </section>
+    </section>
+
+    <section id="menuPage" class="page-view">
+      <section class="section menu-card"><div class="section-head"><div><h2>Viikon menu</h2><div class="section-note">Suunnittele jokaiselle päivälle yksi tai useampi ateria</div></div></div>
+        <div class="menu-week-nav"><button class="small-button" id="menuPrev">‹</button><strong id="menuWeekLabel"></strong><button class="small-button" id="menuNext">›</button></div>
+        <div id="mealPlanner"></div>
+        <div class="shopping-tools"><button class="primary" id="makeShoppingList">Luo kauppalista menusta</button></div>
+        <div class="section-note" style="margin-top:7px">Raaka-aineet siirtyvät listalle vain, kun itse valitset tämän.</div>
+      </section>
+    </section>
+
+    <section id="shoppingPage" class="page-view">
+      <section class="section shopping-card"><div class="section-head"><div><h2>Kauppalista</h2><div class="section-note">Lisää, rastita ja muokkaa ostoksia</div></div></div>
+        <div class="inline-form"><input id="shoppingInputFull" placeholder="Lisää tuote kauppalistalle..." maxlength="100"><button class="add-button" id="addShoppingFull">Lisää</button></div>
+        <ul class="shopping-list detail-list" id="shoppingListFull"></ul>
+        <div class="shopping-foot"><span id="shoppingCountFull">0 tuotetta</span><button class="small-button" id="clearBought">Poista ostetut</button></div>
+      </section>
     </section>
     <div class="footer-note">Pienet asiat yhdessä, arki vähän kevyemmäksi ♡</div>
   </main>
@@ -296,42 +332,36 @@
       const start = weekStart(calendarWeekOffset);
       const monthLabel = new Intl.DateTimeFormat("fi-FI",{month:"long",year:"numeric"}).format(start);
       document.getElementById("calendarMonth").textContent = monthLabel.charAt(0).toUpperCase()+monthLabel.slice(1);
-      const days = document.getElementById("weekDays");
-      days.innerHTML = "";
-      for (let i=0;i<7;i++) {
-        const d = new Date(start); d.setDate(start.getDate()+i);
-        const key = dateKey(d);
-        const btn = document.createElement("button");
-        btn.className = "day-chip" + (key===selectedDate ? " selected" : "");
-        btn.innerHTML = `<span class="dow">${["MA","TI","KE","TO","PE","LA","SU"][i]}</span><span class="date">${d.getDate()}</span>`;
-        btn.addEventListener("click",()=>{ selectedDate=key; renderCalendar(); });
-        days.appendChild(btn);
-      }
-      const selected = fromKey(selectedDate);
-      document.getElementById("selectedDateTitle").textContent = `${LONG_DAYS[selected.getDay()]} ${fmtDate(selected,{day:"numeric",month:"long"})}`;
-      const events = state.events.filter(e=>e.date===selectedDate).sort((a,b)=>(a.time||"").localeCompare(b.time||""));
-      const list = document.getElementById("eventList");
-      list.innerHTML = events.length ? "" : '<div class="empty">Ei vielä tapahtumia tälle päivälle.</div>';
-      events.forEach(event=>{
-        const row=document.createElement("div"); row.className="event-row";
-        row.innerHTML=`<span class="event-time">${escapeHTML(event.time || "—")}</span><span class="event-name">${escapeHTML(event.name)}</span><button class="delete-mini" aria-label="Poista tapahtuma">×</button>`;
-        row.querySelector("button").addEventListener("click",()=>{state.events=state.events.filter(e=>e.id!==event.id);save();renderCalendar();});
-        list.appendChild(row);
-      });
+      const days = document.getElementById("weekDays"); days.innerHTML = "";
+      for (let i=0;i<7;i++) { const d=new Date(start); d.setDate(start.getDate()+i); const key=dateKey(d); const btn=document.createElement("button"); btn.className="day-chip"+(key===selectedDate?" selected":""); btn.innerHTML=`<span class="dow">${["MA","TI","KE","TO","PE","LA","SU"][i]}</span><span class="date">${d.getDate()}</span>`; btn.addEventListener("click",()=>{selectedDate=key;renderCalendar();renderDetailCalendar();}); days.appendChild(btn); }
+      renderSelectedEvents("eventList","selectedDateTitle",false);
     }
-    function renderTasks() {
-      const list=document.getElementById("taskList"); list.innerHTML="";
-      if (!state.tasks.length) list.innerHTML='<li class="empty">Ei tehtäviä vielä – lisää ensimmäinen.</li>';
-      state.tasks.forEach(task=>{
-        const li=document.createElement("li"); li.className="task-item"+(task.done?" done":"");
-        li.innerHTML=`<input class="check" type="checkbox" ${task.done?"checked":""} aria-label="Merkitse tehdyksi"><span class="item-text">${escapeHTML(task.text)}</span><button class="remove-button" aria-label="Poista tehtävä">×</button>`;
-        li.querySelector("input").addEventListener("change",e=>{task.done=e.target.checked;save();renderTasks();});
-        li.querySelector("button").addEventListener("click",()=>{state.tasks=state.tasks.filter(t=>t.id!==task.id);save();renderTasks();});
-        list.appendChild(li);
-      });
+    function renderSelectedEvents(listId,titleId,detail) {
+      const selected=fromKey(selectedDate); document.getElementById(titleId).textContent=`${LONG_DAYS[selected.getDay()]} ${fmtDate(selected,{day:"numeric",month:"long"})}`;
+      const events=state.events.filter(e=>e.date===selectedDate).sort((a,b)=>(a.time||"").localeCompare(b.time||"")); const list=document.getElementById(listId); list.innerHTML=events.length?"":'<div class="empty">Ei vielä tapahtumia tälle päivälle.</div>';
+      events.forEach(event=>{const row=document.createElement("div");row.className="event-row";row.innerHTML=`<span class="event-time">${escapeHTML(event.time||"—")}</span><span class="event-name">${escapeHTML(event.name)}</span><button class="delete-mini" aria-label="Poista tapahtuma">×</button>`;row.querySelector("button").addEventListener("click",()=>{state.events=state.events.filter(e=>e.id!==event.id);save();renderCalendar();renderDetailCalendar();});list.appendChild(row);});
     }
+    function renderDetailCalendar() {
+      const month=monthCursor; const first=new Date(month.getFullYear(),month.getMonth(),1); const offset=(first.getDay()+6)%7; const grid=document.getElementById("monthGrid"); grid.innerHTML="";
+      document.getElementById("monthTitle").textContent=new Intl.DateTimeFormat("fi-FI",{month:"long",year:"numeric"}).format(month);
+      const today=dateKey(new Date()); const count=Math.ceil((offset+new Date(month.getFullYear(),month.getMonth()+1,0).getDate())/7)*7;
+      for(let i=0;i<count;i++){const d=new Date(first);d.setDate(1-offset+i);const key=dateKey(d);const b=document.createElement("button");b.className="month-cell"+(d.getMonth()!==month.getMonth()?" muted":"")+(key===today?" today":"")+(key===selectedDate?" chosen":"")+(state.events.some(e=>e.date===key)?" has-events":"");b.textContent=d.getDate();b.addEventListener("click",()=>{selectedDate=key;calendarWeekOffset=Math.round((mondayOf(d)-mondayOf(new Date()))/604800000);renderCalendar();renderDetailCalendar();});grid.appendChild(b);}
+      renderSelectedEvents("detailEventList","detailDateTitle",true);
+    }
+    function buildTaskList(listId,limit) {
+      const list=document.getElementById(listId); list.innerHTML=""; const tasks=limit?state.tasks.slice(0,limit):state.tasks;
+      if(!tasks.length) list.innerHTML='<li class="empty">Ei tehtäviä vielä – lisää ensimmäinen.</li>';
+      tasks.forEach(task=>{const li=document.createElement("li");li.className="task-item"+(task.done?" done":"");li.innerHTML=`<input class="check" type="checkbox" ${task.done?"checked":""} aria-label="Merkitse tehdyksi"><span class="item-text">${escapeHTML(task.text)}</span><button class="remove-button" aria-label="Poista tehtävä">×</button>`;li.querySelector("input").addEventListener("change",e=>{task.done=e.target.checked;save();renderTasks();});li.querySelector("button").addEventListener("click",()=>{state.tasks=state.tasks.filter(t=>t.id!==task.id);save();renderTasks();});list.appendChild(li);});
+    }
+    function renderTasks(){buildTaskList("taskList",3);buildTaskList("taskListFull",0);}
     function weekKey(date) { return dateKey(mondayOf(date)); }
+    function renderTodayMeal(){
+      const key=dateKey(new Date()); const meals=state.meals[key]||[]; const wrap=document.getElementById("menuToday"); wrap.innerHTML="";
+      if(!meals.length){wrap.innerHTML='<div class="empty">Tälle päivälle ei ole vielä suunniteltu ateriaa.</div>';return;}
+      meals.forEach(meal=>{const row=document.createElement("div");row.className="meal-entry";row.innerHTML=`<div class="meal-title">${escapeHTML(meal.name)}</div>${meal.ingredients.length?`<div class="meal-ingredients">${escapeHTML(meal.ingredients.join(", "))}</div>`:""}`;wrap.appendChild(row);});
+    }
     function renderMeals() {
+      renderTodayMeal();
       const start=weekStart(menuWeekOffset);
       const end=new Date(start); end.setDate(start.getDate()+6);
       document.getElementById("menuWeekLabel").textContent=`${fmtDate(start)} – ${fmtDate(end)}`;
@@ -371,34 +401,15 @@
         wrap.appendChild(day);
       }
     }
-    function renderShopping() {
-      const list=document.getElementById("shoppingList"); list.innerHTML="";
-      if(!state.shopping.length) list.innerHTML='<li class="empty">Kauppalista on vielä tyhjä. Voit lisätä tuotteita itse tai tuoda niitä menusta.</li>';
-      state.shopping.forEach(item=>{
-        const li=document.createElement("li"); li.className="shopping-item"+(item.done?" done":"");
-        li.innerHTML=`<input class="check" type="checkbox" ${item.done?"checked":""} aria-label="Merkitse ostetuksi"><span class="item-text">${escapeHTML(item.text)}</span><button class="remove-button" aria-label="Poista tuote">×</button>`;
-        li.querySelector("input").addEventListener("change",e=>{item.done=e.target.checked;save();renderShopping();});
-        li.querySelector("button").addEventListener("click",()=>{state.shopping=state.shopping.filter(x=>x.id!==item.id);save();renderShopping();});
-        list.appendChild(li);
-      });
-      const remaining=state.shopping.filter(x=>!x.done).length;
-      document.getElementById("shoppingCount").textContent=`${remaining} ostettavaa · ${state.shopping.length} yhteensä`;
+    function buildShoppingList(listId,limit){
+      const list=document.getElementById(listId);list.innerHTML="";const items=limit?state.shopping.slice(0,limit):state.shopping;
+      if(!items.length)list.innerHTML='<li class="empty">Kauppalista on vielä tyhjä.</li>';
+      items.forEach(item=>{const li=document.createElement("li");li.className="shopping-item"+(item.done?" done":"");li.innerHTML=`<input class="check" type="checkbox" ${item.done?"checked":""} aria-label="Merkitse ostetuksi"><span class="item-text">${escapeHTML(item.text)}</span><button class="remove-button" aria-label="Poista tuote">×</button>`;li.querySelector("input").addEventListener("change",e=>{item.done=e.target.checked;save();renderShopping();});li.querySelector("button").addEventListener("click",()=>{state.shopping=state.shopping.filter(x=>x.id!==item.id);save();renderShopping();});list.appendChild(li);});
     }
+    function renderShopping(){buildShoppingList("shoppingList",4);buildShoppingList("shoppingListFull",0);const remaining=state.shopping.filter(x=>!x.done).length;document.getElementById("shoppingCount").textContent=`${remaining} ostettavaa`;document.getElementById("shoppingCountFull").textContent=`${remaining} ostettavaa · ${state.shopping.length} yhteensä`;}
     function makeId(){return `${Date.now()}-${Math.random().toString(16).slice(2)}`;}
-    function addTask(){
-      const input=document.getElementById("taskInput"), text=input.value.trim(); if(!text)return;
-      state.tasks.push({id:makeId(),text,done:false});input.value="";save();renderTasks();
-    }
-    function addShopping(){
-      const input=document.getElementById("shoppingInput"), text=input.value.trim();if(!text)return;
-      state.shopping.push({id:makeId(),text,done:false});input.value="";save();renderShopping();
-    }
-    function addEvent(){
-      const name=document.getElementById("eventName"), time=document.getElementById("eventTime");
-      if(!name.value.trim())return;
-      state.events.push({id:makeId(),date:selectedDate,time:time.value,name:name.value.trim()});
-      name.value="";time.value="";save();renderCalendar();
-    }
+    function addTask(){const input=document.getElementById("taskInputFull"),text=input.value.trim();if(!text)return;state.tasks.push({id:makeId(),text,done:false});input.value="";save();renderTasks();}
+    function addShopping(){const input=document.getElementById("shoppingInputFull"),text=input.value.trim();if(!text)return;state.shopping.push({id:makeId(),text,done:false});input.value="";save();renderShopping();}
     function importMenuIngredients(){
       const start=weekStart(menuWeekOffset);
       const added=[];
@@ -426,22 +437,29 @@
       if(!value)return;
       state.householdName=value;save();renderHeader();document.getElementById("settingsPanel").classList.remove("open");
     });
-    document.getElementById("prevWeek").addEventListener("click",()=>{calendarWeekOffset--;const d=weekStart(calendarWeekOffset);selectedDate=dateKey(d);renderCalendar();});
-    document.getElementById("nextWeek").addEventListener("click",()=>{calendarWeekOffset++;const d=weekStart(calendarWeekOffset);selectedDate=dateKey(d);renderCalendar();});
+    let monthCursor=new Date(new Date().getFullYear(),new Date().getMonth(),1);
+    function showPage(name){document.querySelectorAll(".page-view").forEach(el=>el.classList.remove("active"));document.getElementById(name+"Page").classList.add("active");document.querySelectorAll(".main-nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===name));if(name==="calendar")renderDetailCalendar();if(name==="tasks")renderTasks();if(name==="menu")renderMeals();if(name==="shopping")renderShopping();window.scrollTo({top:0,behavior:"smooth"});}
+    document.querySelectorAll(".main-nav button").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
+    document.querySelectorAll("[data-open-page]").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.openPage)));
+    document.getElementById("prevWeek").addEventListener("click",()=>{calendarWeekOffset--;selectedDate=dateKey(weekStart(calendarWeekOffset));renderCalendar();renderDetailCalendar();});
+    document.getElementById("nextWeek").addEventListener("click",()=>{calendarWeekOffset++;selectedDate=dateKey(weekStart(calendarWeekOffset));renderCalendar();renderDetailCalendar();});
+    document.getElementById("monthPrev").addEventListener("click",()=>{monthCursor.setMonth(monthCursor.getMonth()-1);renderDetailCalendar();});
+    document.getElementById("monthNext").addEventListener("click",()=>{monthCursor.setMonth(monthCursor.getMonth()+1);renderDetailCalendar();});
     document.getElementById("menuPrev").addEventListener("click",()=>{menuWeekOffset--;renderMeals();});
     document.getElementById("menuNext").addEventListener("click",()=>{menuWeekOffset++;renderMeals();});
-    document.getElementById("addTask").addEventListener("click",addTask);
-    document.getElementById("taskInput").addEventListener("keydown",e=>{if(e.key==="Enter")addTask();});
-    document.getElementById("addShopping").addEventListener("click",addShopping);
-    document.getElementById("shoppingInput").addEventListener("keydown",e=>{if(e.key==="Enter")addShopping();});
-    document.getElementById("addEvent").addEventListener("click",addEvent);
-    document.getElementById("eventName").addEventListener("keydown",e=>{if(e.key==="Enter")addEvent();});
+    document.getElementById("addTaskFull").addEventListener("click",addTask);
+    document.getElementById("taskInputFull").addEventListener("keydown",e=>{if(e.key==="Enter")addTask();});
+    document.getElementById("addShoppingFull").addEventListener("click",addShopping);
+    document.getElementById("shoppingInputFull").addEventListener("keydown",e=>{if(e.key==="Enter")addShopping();});
+    function addDetailEvent(){const name=document.getElementById("detailEventName"),time=document.getElementById("detailEventTime");if(!name.value.trim())return;state.events.push({id:makeId(),date:selectedDate,time:time.value,name:name.value.trim()});name.value="";time.value="";save();renderCalendar();renderDetailCalendar();}
+    document.getElementById("detailAddEvent").addEventListener("click",addDetailEvent);
+    document.getElementById("detailEventName").addEventListener("keydown",e=>{if(e.key==="Enter")addDetailEvent();});
     document.getElementById("makeShoppingList").addEventListener("click",importMenuIngredients);
     document.getElementById("clearBought").addEventListener("click",()=>{
       state.shopping=state.shopping.filter(x=>!x.done);save();renderShopping();
     });
 
-    renderHeader();renderCalendar();renderTasks();renderMeals();renderShopping();
+    renderHeader();renderCalendar();renderDetailCalendar();renderTasks();renderMeals();renderShopping();
   </script>
 </body>
 </html>
