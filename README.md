@@ -1,2 +1,2 @@
 # Huusholli
-Our shared family plannee
+Our shared family planner
