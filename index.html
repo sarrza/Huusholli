@@ -167,9 +167,29 @@
       .dashboard-grid { grid-template-columns:1fr; }
       .dashboard-grid .section { padding:15px; }
     }
+    .auth-screen{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:22px;background:radial-gradient(ellipse at 10% 0%,rgba(255,255,255,.95),transparent 42%),var(--paper)}
+    .auth-card{width:min(100%,390px);padding:26px;border-radius:28px;background:linear-gradient(145deg,#fffefa,#f0ece3);box-shadow:var(--shadow);border:1px solid rgba(255,255,255,.9)}
+    .auth-card h2{font-size:27px;margin:0 0 7px}.auth-card p{color:var(--muted);font-size:14px;line-height:1.5;margin:0 0 20px}
+    .auth-card label{display:block;font-weight:800;font-size:13px;margin:12px 0 6px}.auth-card input{min-height:46px}
+    .auth-submit{width:100%;margin-top:16px;min-height:46px;border:0;border-radius:15px;color:white;font-weight:900;background:linear-gradient(145deg,#929baf,#79839a);box-shadow:0 5px 10px rgba(99,109,133,.2)}
+    .auth-status{min-height:22px;margin-top:12px;color:#8a675d;font-size:13px;font-weight:800}.auth-screen[hidden]{display:none}
   </style>
 </head>
 <body>
+  <div class="auth-screen" id="authScreen">
+    <div class="auth-card">
+      <h2>huusholli ♡</h2>
+      <p>Kirjaudu sisään, jotta kotitaloutesi tiedot tallentuvat yhteisesti ja pysyvät ajan tasalla eri laitteilla.</p>
+      <form id="authForm">
+        <label for="authEmail">Sähköposti</label>
+        <input id="authEmail" type="email" autocomplete="username" required placeholder="Sähköpostiosoitteesi">
+        <label for="authPassword">Salasana</label>
+        <input id="authPassword" type="password" autocomplete="current-password" required placeholder="Salasanasi">
+        <button class="auth-submit" id="authSubmit" type="submit">Kirjaudu sisään</button>
+      </form>
+      <div class="auth-status" id="authStatus" role="status"></div>
+    </div>
+  </div>
   <main class="app">
     <header>
       <div class="brand">
@@ -280,7 +300,16 @@
     <div class="footer-note">Pienet asiat yhdessä, arki vähän kevyemmäksi ♡</div>
   </main>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
+    const SUPABASE_URL = "https://tsgeuwqkddnxbkmwacbe.supabase.co";
+    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_EXjUhdLYotLBL8JXWHwH5A_1bn3ylBZ";
+    const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+    let currentUser = null;
+    let currentHouseholdId = null;
+    let realtimeChannel = null;
+    let cloudWriteTimer = null;
+    let applyingCloudState = false;
     const STORAGE_KEY = "huusholli-v3";
     const DAYS = ["Su","Ma","Ti","Ke","To","Pe","La"];
     const LONG_DAYS = ["Sunnuntai","Maanantai","Tiistai","Keskiviikko","Torstai","Perjantai","Lauantai"];
@@ -307,7 +336,87 @@
         };
       } catch { return structuredClone(defaultState); }
     }
-    function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    function save() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (currentHouseholdId && !applyingCloudState) {
+        clearTimeout(cloudWriteTimer);
+        cloudWriteTimer = setTimeout(saveCloudState, 500);
+      }
+    }
+    async function saveCloudState() {
+      if (!currentHouseholdId || !currentUser || applyingCloudState) return;
+      const snapshot = JSON.parse(JSON.stringify(state));
+      const { error } = await supabase.from("household_state").upsert({
+        household_id: currentHouseholdId,
+        state: snapshot,
+        updated_by: currentUser.id,
+        updated_at: new Date().toISOString()
+      }, { onConflict: "household_id" });
+      if (error) setAuthStatus("Tallennus pilveen epäonnistui: " + error.message);
+    }
+    function setAuthStatus(message) { document.getElementById("authStatus").textContent = message || ""; }
+    async function connectHousehold(user) {
+      currentUser = user;
+      const { data: memberships, error: memberError } = await supabase
+        .from("household_members").select("household_id").eq("user_id", user.id).limit(1);
+      if (memberError) throw memberError;
+      if (memberships && memberships.length) {
+        currentHouseholdId = memberships[0].household_id;
+      } else {
+        const { data: newId, error: createError } = await supabase.rpc("create_household", { household_name: state.householdName || "meidän koti" });
+        if (createError) throw createError;
+        currentHouseholdId = newId;
+      }
+      const { data: cloudRow, error: cloudError } = await supabase
+        .from("household_state").select("state").eq("household_id", currentHouseholdId).maybeSingle();
+      if (cloudError) throw cloudError;
+      if (cloudRow && cloudRow.state) {
+        applyingCloudState = true;
+        state = { ...defaultState, ...cloudRow.state,
+          tasks: Array.isArray(cloudRow.state.tasks) ? cloudRow.state.tasks : [],
+          shopping: Array.isArray(cloudRow.state.shopping) ? cloudRow.state.shopping : [],
+          events: Array.isArray(cloudRow.state.events) ? cloudRow.state.events : [],
+          meals: cloudRow.state.meals && typeof cloudRow.state.meals === "object" ? cloudRow.state.meals : {}
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        applyingCloudState = false;
+      } else {
+        await saveCloudState();
+      }
+      if (realtimeChannel) await supabase.removeChannel(realtimeChannel);
+      realtimeChannel = supabase.channel("household-state-" + currentHouseholdId)
+        .on("postgres_changes", { event: "*", schema: "public", table: "household_state", filter: "household_id=eq." + currentHouseholdId }, payload => {
+          if (payload.new && payload.new.state) {
+            applyingCloudState = true;
+            state = { ...defaultState, ...payload.new.state };
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            applyingCloudState = false;
+            renderHeader(); renderCalendar(); renderDetailCalendar(); renderTasks(); renderMeals(); renderShopping();
+          }
+        }).subscribe();
+      document.getElementById("authScreen").hidden = true;
+      renderHeader(); renderCalendar(); renderDetailCalendar(); renderTasks(); renderMeals(); renderShopping();
+    }
+    document.getElementById("authForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      const button = document.getElementById("authSubmit");
+      button.disabled = true; button.textContent = "Kirjaudutaan…"; setAuthStatus("");
+      const email = document.getElementById("authEmail").value.trim();
+      const password = document.getElementById("authPassword").value;
+      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+      try {
+        if (error) throw error;
+        await connectHousehold(data.user);
+      } catch (err) { setAuthStatus(err.message || "Kirjautuminen ei onnistunut."); }
+      finally { button.disabled = false; button.textContent = "Kirjaudu sisään"; }
+    });
+    supabase.auth.getSession().then(async ({ data, error }) => {
+      if (error) { setAuthStatus(error.message); return; }
+      if (data.session) {
+        try { await connectHousehold(data.session.user); }
+        catch (err) { setAuthStatus(err.message || "Yhteyden muodostaminen epäonnistui."); }
+      }
+    });
     function dateKey(date) {
       const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
       return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
