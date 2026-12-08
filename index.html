@@ -300,11 +300,19 @@
     <div class="footer-note">Pienet asiat yhdessä, arki vähän kevyemmäksi ♡</div>
   </main>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
   <script>
     const SUPABASE_URL = "https://tsgeuwqkddnxbkmwacbe.supabase.co";
     const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_EXjUhdLYotLBL8JXWHwH5A_1bn3ylBZ";
-    const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+    let supabase = null;
+    try {
+      if (!window.supabase || typeof window.supabase.createClient !== "function") {
+        throw new Error("Supabasen kirjautumiskirjastoa ei saatu ladattua.");
+      }
+      supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+    } catch (error) {
+      document.getElementById("authStatus").textContent = error.message || "Kirjautumisen käynnistys epäonnistui.";
+    }
     let currentUser = null;
     let currentHouseholdId = null;
     let realtimeChannel = null;
@@ -401,22 +409,29 @@
       event.preventDefault();
       const button = document.getElementById("authSubmit");
       button.disabled = true; button.textContent = "Kirjaudutaan…"; setAuthStatus("");
-      const email = document.getElementById("authEmail").value.trim();
-      const password = document.getElementById("authPassword").value;
-      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
       try {
+        if (!supabase) throw new Error("Kirjautumisyhteys ei käynnistynyt. Tarkista internetyhteys ja lataa sivu uudelleen.");
+        const email = document.getElementById("authEmail").value.trim();
+        const password = document.getElementById("authPassword").value;
+        const { data, error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
         await connectHousehold(data.user);
-      } catch (err) { setAuthStatus(err.message || "Kirjautuminen ei onnistunut."); }
-      finally { button.disabled = false; button.textContent = "Kirjaudu sisään"; }
-    });
-    supabase.auth.getSession().then(async ({ data, error }) => {
-      if (error) { setAuthStatus(error.message); return; }
-      if (data.session) {
-        try { await connectHousehold(data.session.user); }
-        catch (err) { setAuthStatus(err.message || "Yhteyden muodostaminen epäonnistui."); }
+      } catch (err) {
+        setAuthStatus(err.message || "Kirjautuminen ei onnistunut. Yritä uudelleen.");
+      } finally {
+        button.disabled = false;
+        button.textContent = "Kirjaudu sisään";
       }
     });
+    if (supabase) {
+      supabase.auth.getSession().then(async ({ data, error }) => {
+        if (error) { setAuthStatus(error.message); return; }
+        if (data.session) {
+          try { await connectHousehold(data.session.user); }
+          catch (err) { setAuthStatus(err.message || "Yhteyden muodostaminen epäonnistui."); }
+        }
+      }).catch(err => setAuthStatus(err.message || "Kirjautumistilan tarkistus epäonnistui."));
+    }
     function dateKey(date) {
       const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
       return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
