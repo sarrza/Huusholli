@@ -180,14 +180,14 @@
     <div class="auth-card">
       <h2>huusholli ♡</h2>
       <p>Kirjaudu sisään, jotta kotitaloutesi tiedot tallentuvat yhteisesti ja pysyvät ajan tasalla eri laitteilla.</p>
-      <form id="authForm">
+      <form id="authForm" onsubmit="if (!window.huusholliLoginReady) { document.getElementById('authStatus').textContent = 'Sovelluksen kirjautumistoiminto ei käynnistynyt. Virhe on näytetty tällä sivulla, jos JavaScript ehti käynnistyä. Päivitä sivu kerran.'; return false; }">
         <label for="authEmail">Sähköposti</label>
         <input id="authEmail" type="email" autocomplete="username" required placeholder="Sähköpostiosoitteesi">
         <label for="authPassword">Salasana</label>
         <input id="authPassword" type="password" autocomplete="current-password" required placeholder="Salasanasi">
         <button class="auth-submit" id="authSubmit" type="submit">Kirjaudu sisään</button>
       </form>
-      <div class="auth-status" id="authStatus" role="status"></div>
+      <div class="auth-status" id="authStatus" role="status" aria-live="polite">Sovellusta käynnistetään…</div>
     </div>
   </div>
   <main class="app">
@@ -302,6 +302,20 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="document.getElementById('authStatus').textContent = 'Kirjautumiskirjaston lataus epäonnistui. Tarkista internetyhteys ja päivitä sivu.';"></script>
   <script>
+    // Näytä selaimen JavaScript-virheet kirjautumisnäkymässä, jotta niitä ei tarvitse etsiä iPhonen kehittäjätyökaluista.
+    window.huusholliLoginReady = false;
+    function showHuusholliError(message) {
+      const status = document.getElementById("authStatus");
+      if (status) status.textContent = "Sovelluksen JavaScript-virhe: " + message;
+    }
+    window.addEventListener("error", event => {
+      const detail = event.message || (event.error && event.error.message) || "Tuntematon virhe";
+      showHuusholliError(detail + (event.lineno ? " (rivi " + event.lineno + ")" : ""));
+    });
+    window.addEventListener("unhandledrejection", event => {
+      const reason = event.reason;
+      showHuusholliError(reason && reason.message ? reason.message : String(reason || "Tuntematon taustavirhe"));
+    });
     const SUPABASE_URL = "https://tsgeuwqkddnxbkmwacbe.supabase.co";
     const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_EXjUhdLYotLBL8JXWHwH5A_1bn3ylBZ";
     let supabase = null;
@@ -431,6 +445,8 @@
         button.textContent = "Kirjaudu sisään";
       }
     });
+    window.huusholliLoginReady = true;
+    setAuthStatus("");
     if (supabase) {
       supabase.auth.getSession().then(async ({ data, error }) => {
         if (error) { setAuthStatus(error.message); return; }
