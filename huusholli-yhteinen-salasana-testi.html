@@ -1,0 +1,694 @@
+<!doctype html>
+<html lang="fi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5f1e9">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>Meidän koti</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #48483f;
+      --muted: #898779;
+      --paper: #f5f1e9;
+      --white: #fffefa;
+      --blue: #e7ebf5;
+      --sage: #e7eee1;
+      --lilac: #eee7f2;
+      --sand: #f3e9dc;
+      --pink: #f4e7e5;
+      --line: rgba(91, 83, 68, .10);
+      --shadow: 0 12px 28px rgba(89, 78, 57, .09), 0 3px 8px rgba(89, 78, 57, .05);
+      --shadow-soft: 0 7px 18px rgba(89, 78, 57, .07), inset 0 1px 0 rgba(255,255,255,.9);
+      --inset: inset 0 2px 5px rgba(92, 82, 64, .06), inset 0 -1px 0 rgba(255,255,255,.8);
+      --radius: 25px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 10% 0%, rgba(255,255,255,.9), transparent 38%),
+        var(--paper);
+      font-family: "Nunito", "Arial Rounded MT Bold", system-ui, sans-serif;
+      font-size: 15px;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, textarea, select { font: inherit; }
+    button { cursor: pointer; }
+    .app { width: min(100%, 900px); margin: 0 auto; padding: 22px 16px 42px; }
+    header { display:flex; align-items:center; justify-content:space-between; gap:12px; padding: 9px 3px 22px; }
+    .brand { min-width:0; }
+    h1 { margin:0; font-size: clamp(29px, 7vw, 39px); line-height:1.05; letter-spacing:-1.6px; font-weight:900; }
+    .tagline { color:var(--muted); font-size:13px; font-weight:700; margin-top:5px; letter-spacing:.1px; }
+    .icon-button {
+      border:0; width:44px; height:44px; border-radius:16px; color:#777366;
+      background:linear-gradient(145deg,#fffefa,#eee9df); box-shadow:var(--shadow-soft);
+      display:grid; place-items:center; font-size:19px;
+    }
+    .section { margin-bottom:18px; border:1px solid rgba(255,255,255,.8); border-radius:var(--radius); padding:17px; box-shadow:var(--shadow); }
+    .calendar-card { background:linear-gradient(145deg,#f0f2f8,#e3e7f1); }
+    .tasks-card { background:linear-gradient(145deg,#eff4e9,#e2eadc); }
+    .menu-card { background:linear-gradient(145deg,#f4eef7,#eae1ef); }
+    .shopping-card { background:linear-gradient(145deg,#f8f0e5,#f0e4d5); }
+    .section-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:13px; }
+    h2 { margin:0; font-size:20px; letter-spacing:-.4px; font-weight:900; }
+    .section-note { color:var(--muted); font-size:12px; font-weight:700; margin-top:2px; }
+    .calendar-nav { display:flex; align-items:center; gap:10px; }
+    .calendar-nav button, .small-button {
+      border:0; border-radius:13px; padding:8px 11px; color:#666457;
+      background:rgba(255,255,255,.7); box-shadow:var(--shadow-soft); font-weight:800;
+    }
+    .week-days { display:grid; grid-template-columns:repeat(7,1fr); gap:7px; }
+    .day-chip {
+      border:0; border-radius:15px; padding:9px 2px 8px; min-width:0;
+      background:rgba(255,255,255,.46); color:#77798a; box-shadow:var(--inset);
+    }
+    .day-chip .dow { display:block; font-size:10px; font-weight:900; letter-spacing:.3px; }
+    .day-chip .date { display:block; font-size:16px; font-weight:900; margin-top:3px; }
+    .day-chip.selected { background:#fffefa; color:#515367; box-shadow:0 5px 12px rgba(86,88,112,.12), inset 0 1px 0 #fff; transform:translateY(-1px); }
+    .event-area { margin-top:13px; padding:12px; border-radius:17px; background:rgba(255,255,255,.5); box-shadow:var(--inset); }
+    .event-area-title { font-weight:900; font-size:13px; margin-bottom:7px; }
+    .event-row { display:flex; align-items:center; gap:8px; padding:7px 0; border-top:1px solid rgba(90,90,110,.09); }
+    .event-time { color:#77798a; font-size:12px; font-weight:900; min-width:43px; }
+    .event-name { flex:1; font-weight:700; font-size:13px; overflow-wrap:anywhere; }
+    .delete-mini { border:0; background:transparent; color:#9993a0; padding:3px 5px; font-size:17px; }
+    .inline-form { display:flex; gap:7px; margin-top:10px; }
+    input, textarea {
+      width:100%; min-width:0; border:1px solid rgba(100,91,76,.10); outline:none;
+      border-radius:13px; padding:10px 12px; color:var(--ink); background:rgba(255,255,255,.78);
+      box-shadow:var(--inset); font-size:14px;
+    }
+    input:focus, textarea:focus { border-color:rgba(128,133,158,.45); box-shadow:0 0 0 3px rgba(160,166,190,.13), var(--inset); }
+    input::placeholder, textarea::placeholder { color:#aaa697; }
+    .add-button {
+      flex:0 0 auto; border:0; border-radius:13px; padding:0 15px; min-height:40px;
+      color:#fff; font-weight:900; background:linear-gradient(145deg,#929baf,#79839a);
+      box-shadow:0 5px 10px rgba(99,109,133,.2), inset 0 1px 0 rgba(255,255,255,.3);
+    }
+    .dashboard-grid { display:grid; grid-template-columns:1fr 1fr; gap:15px; align-items:start; }
+    .dashboard-grid .section { margin-bottom:0; min-width:0; }
+    .tasks-card .add-button { background:linear-gradient(145deg,#9aa88d,#7e9171); box-shadow:0 5px 10px rgba(103,125,87,.2); }
+    .menu-card .add-button { background:linear-gradient(145deg,#a594b2,#89799a); box-shadow:0 5px 10px rgba(128,105,145,.2); }
+    .shopping-card .add-button { background:linear-gradient(145deg,#b49a7b,#967b5e); box-shadow:0 5px 10px rgba(145,115,81,.2); }
+    .task-list, .shopping-list { list-style:none; padding:0; margin:0; }
+    .task-item, .shopping-item { display:flex; align-items:center; gap:8px; padding:8px 0; border-bottom:1px solid var(--line); }
+    .task-item:last-child, .shopping-item:last-child { border-bottom:0; }
+    .check {
+      appearance:none; -webkit-appearance:none; width:19px; height:19px; flex:0 0 19px; margin:0;
+      border-radius:7px; border:1.5px solid rgba(100,112,89,.38); background:rgba(255,255,255,.65);
+      box-shadow:inset 0 1px 2px rgba(70,70,50,.06);
+    }
+    .check:checked { background:#839577; border-color:#839577; position:relative; }
+    .check:checked::after { content:"✓"; color:white; position:absolute; inset:-2px 0 0; text-align:center; font-size:14px; font-weight:900; }
+    .item-text { flex:1; min-width:0; font-size:13px; font-weight:750; overflow-wrap:anywhere; }
+    .done .item-text { text-decoration:line-through; opacity:.48; }
+    .remove-button { border:0; background:transparent; color:#9b9688; font-size:17px; padding:2px 4px; }
+    .empty { color:#928e80; font-size:12px; font-weight:700; padding:8px 0; }
+    .menu-week-nav { display:flex; justify-content:space-between; align-items:center; gap:5px; margin-bottom:10px; }
+    .menu-week-nav strong { font-size:12px; }
+    .menu-day { background:rgba(255,255,255,.54); border-radius:15px; padding:10px; margin-bottom:8px; box-shadow:var(--inset); }
+    .menu-day:last-child { margin-bottom:0; }
+    .menu-day-head { display:flex; align-items:center; justify-content:space-between; gap:5px; margin-bottom:6px; }
+    .menu-day-name { font-size:11px; font-weight:900; color:#81748a; letter-spacing:.3px; }
+    .meal-entry { padding:7px 0; border-top:1px solid rgba(120,105,130,.10); }
+    .meal-title { font-size:13px; font-weight:900; overflow-wrap:anywhere; }
+    .meal-ingredients { font-size:11px; line-height:1.4; color:#8d8292; margin-top:2px; overflow-wrap:anywhere; }
+    .meal-actions { display:flex; gap:6px; align-items:center; margin-top:6px; }
+    .meal-actions button { border:0; background:rgba(255,255,255,.72); color:#81738b; border-radius:9px; padding:5px 7px; font-size:10px; font-weight:900; }
+    .meal-form { display:grid; gap:6px; margin-top:7px; }
+    .meal-form input { padding:8px 9px; font-size:12px; }
+    .meal-form .add-button { min-height:34px; font-size:12px; }
+    .shopping-tools { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:12px; }
+    .shopping-tools button { border:0; border-radius:12px; padding:9px 11px; font-size:12px; font-weight:900; color:#80694f; background:rgba(255,255,255,.72); box-shadow:var(--shadow-soft); }
+    .shopping-tools .primary { color:white; background:linear-gradient(145deg,#b49a7b,#967b5e); }
+    .shopping-foot { display:flex; justify-content:space-between; align-items:center; margin-top:10px; color:#95836c; font-size:11px; font-weight:800; }
+    .settings-panel { display:none; background:#fffefa; border-radius:20px; padding:15px; margin:0 0 16px; box-shadow:var(--shadow); }
+    .settings-panel.open { display:block; }
+    .settings-panel label { display:block; font-size:12px; font-weight:900; margin-bottom:7px; }
+    .settings-panel .inline-form { margin-top:0; }
+    .main-nav { display:grid; grid-template-columns:repeat(5,1fr); gap:7px; margin:0 0 17px; }
+    .main-nav button { border:0; border-radius:14px; padding:10px 4px; background:rgba(255,255,255,.62); color:#817d70; font-size:11px; font-weight:900; box-shadow:var(--shadow-soft); }
+    .main-nav button.active { background:#fffefa; color:#5f6275; box-shadow:0 5px 13px rgba(89,78,57,.10), inset 0 1px 0 white; }
+    .page-view { display:none; }
+    .page-view.active { display:block; }
+    .open-page { border:0; border-radius:11px; padding:7px 10px; background:rgba(255,255,255,.7); color:#777366; font-size:11px; font-weight:900; box-shadow:var(--shadow-soft); }
+    .detail-intro { color:var(--muted); font-size:13px; font-weight:700; margin:-5px 0 14px; }
+    .month-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:5px; }
+    .month-cell { min-height:54px; border:0; border-radius:12px; padding:6px 2px; background:rgba(255,255,255,.55); color:var(--ink); font-weight:800; font-size:13px; box-shadow:var(--inset); }
+    .month-cell.muted { opacity:.35; }
+    .month-cell.today { outline:2px solid #9aa4bb; }
+    .month-cell.chosen { background:#fffefa; box-shadow:0 4px 10px rgba(80,80,100,.13); }
+    .month-cell.has-events:after { content:'•'; display:block; color:#929bb1; line-height:8px; }
+    .month-labels { display:grid; grid-template-columns:repeat(7,1fr); text-align:center; color:var(--muted); font-size:10px; font-weight:900; margin-bottom:5px; }
+    .detail-list { margin-top:10px; }
+    .detail-list .task-item, .detail-list .shopping-item { padding:11px 2px; }
+    .detail-list .item-text { font-size:14px; }
+    .page-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+    .page-actions button { border:0; border-radius:12px; padding:10px 13px; color:#776d60; background:rgba(255,255,255,.76); box-shadow:var(--shadow-soft); font-weight:900; font-size:12px; }
+    .footer-note { text-align:center; color:#aaa394; font-size:11px; padding:12px 0 0; }
+    @media (max-width:620px) {
+      .app { padding:17px 13px 34px; }
+      .section { padding:14px; border-radius:23px; }
+      .dashboard-grid { gap:11px; }
+      .dashboard-grid .section { padding:12px 10px; }
+      h2 { font-size:18px; }
+      .inline-form { gap:5px; }
+      .inline-form input { padding:9px 9px; font-size:12px; }
+      .add-button { padding:0 11px; font-size:13px; }
+      .menu-week-nav button { padding:7px 8px; }
+    }
+    @media (max-width:370px) {
+      .dashboard-grid { grid-template-columns:1fr; }
+      .dashboard-grid .section { padding:15px; }
+    }
+    .auth-screen{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:22px;background:radial-gradient(ellipse at 10% 0%,rgba(255,255,255,.95),transparent 42%),var(--paper)}
+    .auth-card{width:min(100%,390px);padding:26px;border-radius:28px;background:linear-gradient(145deg,#fffefa,#f0ece3);box-shadow:var(--shadow);border:1px solid rgba(255,255,255,.9)}
+    .auth-card h2{font-size:27px;margin:0 0 7px}.auth-card p{color:var(--muted);font-size:14px;line-height:1.5;margin:0 0 20px}
+    .auth-card label{display:block;font-weight:800;font-size:13px;margin:12px 0 6px}.auth-card input{min-height:46px}
+    .auth-submit{width:100%;margin-top:16px;min-height:46px;border:0;border-radius:15px;color:white;font-weight:900;background:linear-gradient(145deg,#929baf,#79839a);box-shadow:0 5px 10px rgba(99,109,133,.2)}
+    .auth-brand{text-align:center;margin-bottom:24px}
+    .auth-house{width:72px;height:72px;margin:0 auto 15px;display:grid;place-items:center;border-radius:24px;background:linear-gradient(145deg,#f0f2f8,#e3e7f1);color:#737d9d;box-shadow:var(--shadow-soft)}
+    .auth-brand h2{font-size:35px;font-weight:900;letter-spacing:-1.3px;color:var(--ink);margin:0 0 5px}
+    .auth-brand p{margin:0;color:var(--muted)}
+    .auth-card{background:linear-gradient(145deg,var(--white),#f5f1e9)}
+    .auth-card form{padding:16px;border-radius:22px;background:rgba(255,254,250,.85);border:1px solid rgba(255,255,255,.9);box-shadow:var(--shadow-soft)}
+    .auth-card form label{margin-top:0}
+    .auth-submit{background:linear-gradient(145deg,#e7ebf5,#d8ddef);color:#535e80;box-shadow:var(--shadow-soft)}
+    .auth-status{min-height:22px;margin-top:12px;color:#8a675d;font-size:13px;font-weight:800}.auth-screen[hidden]{display:none}
+  </style>
+</head>
+<body>
+  <div class="auth-screen" id="authScreen">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="auth-house" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 21v-8h6v8"/></svg></div>
+        <h2>huusholli</h2>
+        <p>Tervetuloa kotiin</p>
+      </div>
+      <form id="authForm">
+        <label for="authPassword">Yhteinen salasana</label>
+        <div style="position:relative">
+          <input id="authPassword" type="password" autocomplete="off" required placeholder="Anna salasana" style="width:100%;padding-right:65px">
+          <button type="button" aria-label="Näytä tai piilota salasana" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:var(--muted);font-size:12px" onclick="const p=document.getElementById('authPassword');p.type=p.type==='password'?'text':'password';this.textContent=p.type==='password'?'Näytä':'Piilota'">Näytä</button>
+        </div>
+        <button class="auth-submit" id="authSubmit" type="submit" disabled>Avaa huusholli</button>
+      </form>
+      <p style="text-align:center;margin:14px 0 0">Käyttöoikeus muistetaan 30 päivää.</p>
+      <div class="auth-status" id="authStatus" role="status" aria-live="polite">Yhdistetään…</div>
+    </div>
+  </div>
+  <main class="app" inert aria-hidden="true">
+    <header>
+      <div class="brand">
+        <h1 id="householdTitle">meidän koti ♡</h1>
+        <div class="tagline">Yhteinen koti, yhteinen arki</div>
+      </div>
+      <button class="icon-button" id="settingsToggle" aria-label="Asetukset" title="Asetukset">⚙</button>
+    </header>
+
+    <section class="settings-panel" id="settingsPanel">
+      <label for="householdName">Oman huushollin nimi</label>
+      <div class="inline-form">
+        <input id="householdName" maxlength="35" placeholder="Esim. Kotikolo">
+        <button class="add-button" id="saveHousehold">Tallenna</button>
+      </div>
+    </section>
+
+    <nav class="main-nav" aria-label="Sovelluksen osiot">
+      <button class="active" data-page="home">Koti</button>
+      <button data-page="calendar">Kalenteri</button>
+      <button data-page="tasks">Tehtävät</button>
+      <button data-page="menu">Menu</button>
+      <button data-page="shopping">Ostokset</button>
+    </nav>
+
+    <div id="homePage" class="page-view active">
+    <section class="section calendar-card">
+      <div class="section-head">
+        <div>
+          <h2>Kalenteri</h2>
+          <div class="section-note">Viikon menot ja muistettavat päivät</div>
+        </div>
+        <div class="calendar-nav"><button id="prevWeek" aria-label="Edellinen viikko">‹</button><button id="nextWeek" aria-label="Seuraava viikko">›</button><button class="open-page" data-open-page="calendar">Kuukausi →</button></div>
+      </div>
+      <div class="section-head" style="margin-bottom:10px">
+        <strong id="calendarMonth" style="font-size:13px"></strong>
+        <span class="section-note">Valitse päivä</span>
+      </div>
+      <div class="week-days" id="weekDays"></div>
+      <div class="event-area">
+        <div class="event-area-title" id="selectedDateTitle">Päivän tapahtumat</div>
+        <div id="eventList"></div>
+      </div>
+    </section>
+
+    <div class="dashboard-grid">
+      <section class="section tasks-card">
+        <div class="section-head">
+          <div><h2>Tehtävät</h2><div class="section-note">Yhteiset askareet</div></div>
+          <button class="open-page" data-open-page="tasks">Avaa kaikki →</button>
+        </div>
+        <ul class="task-list" id="taskList"></ul>
+      </section>
+
+      <section class="section menu-card">
+        <div class="section-head">
+          <div><h2>Menu</h2><div class="section-note">Tämän päivän ateriat</div></div>
+          <button class="open-page" data-open-page="menu">Avaa viikko →</button>
+        </div>
+        <div id="menuToday"></div>
+      </section>
+    </div>
+
+    <section class="section shopping-card" style="margin-top:18px">
+      <div class="section-head">
+        <div><h2>Kauppalista</h2><div class="section-note">Lisää tuotteita itse tai tuo ne menusta</div></div>
+        <button class="open-page" data-open-page="shopping">Avaa lista →</button>
+      </div>
+      <ul class="shopping-list" id="shoppingList"></ul>
+      <div class="shopping-foot"><span id="shoppingCount">0 tuotetta</span></div>
+    </section>
+    </div>
+
+    <section id="calendarPage" class="page-view">
+      <section class="section calendar-card">
+        <div class="section-head"><div><h2>Kalenteri</h2><div class="section-note">Kuukausi- ja viikkonäkymä</div></div><div class="calendar-nav"><button id="monthPrev">‹</button><strong id="monthTitle"></strong><button id="monthNext">›</button></div></div>
+        <div class="month-labels"><span>MA</span><span>TI</span><span>KE</span><span>TO</span><span>PE</span><span>LA</span><span>SU</span></div>
+        <div class="month-grid" id="monthGrid"></div>
+        <div class="event-area"><div class="event-area-title" id="detailDateTitle">Valitse päivä</div><div id="detailEventList"></div>
+          <div class="inline-form"><input id="detailEventTime" type="time" aria-label="Tapahtuman kellonaika" style="max-width:105px"><input id="detailEventName" placeholder="Lisää tapahtuma..." maxlength="80"><button class="add-button" id="detailAddEvent">+</button></div>
+        </div>
+      </section>
+    </section>
+
+    <section id="tasksPage" class="page-view">
+      <section class="section tasks-card"><div class="section-head"><div><h2>Tehtävät</h2><div class="section-note">Kaikki yhteiset askareet</div></div></div>
+        <div class="inline-form"><input id="taskInputFull" placeholder="Uusi tehtävä..." maxlength="100"><button class="add-button" id="addTaskFull">Lisää</button></div>
+        <ul class="task-list detail-list" id="taskListFull"></ul>
+      </section>
+    </section>
+
+    <section id="menuPage" class="page-view">
+      <section class="section menu-card"><div class="section-head"><div><h2>Viikon menu</h2><div class="section-note">Suunnittele jokaiselle päivälle yksi tai useampi ateria</div></div></div>
+        <div class="menu-week-nav"><button class="small-button" id="menuPrev">‹</button><strong id="menuWeekLabel"></strong><button class="small-button" id="menuNext">›</button></div>
+        <div id="mealPlanner"></div>
+        <div class="shopping-tools"><button class="primary" id="makeShoppingList">Luo kauppalista menusta</button></div>
+        <div class="section-note" style="margin-top:7px">Raaka-aineet siirtyvät listalle vain, kun itse valitset tämän.</div>
+      </section>
+    </section>
+
+    <section id="shoppingPage" class="page-view">
+      <section class="section shopping-card"><div class="section-head"><div><h2>Kauppalista</h2><div class="section-note">Lisää, rastita ja muokkaa ostoksia</div></div></div>
+        <div class="inline-form"><input id="shoppingInputFull" placeholder="Lisää tuote kauppalistalle..." maxlength="100"><button class="add-button" id="addShoppingFull">Lisää</button></div>
+        <ul class="shopping-list detail-list" id="shoppingListFull"></ul>
+        <div class="shopping-foot"><span id="shoppingCountFull">0 tuotetta</span><button class="small-button" id="clearBought">Poista ostetut</button></div>
+      </section>
+    </section>
+    <div class="footer-note">Pienet asiat yhdessä, arki vähän kevyemmäksi ♡</div>
+  </main>
+
+  <script type="text/javascript">
+    // Separate bootstrap: this must run even if the main app script has an error.
+    window.huusholliBootstrapRan = true;
+    window.huusholliMainScriptStarted = false;
+    window.huusholliMainScriptFinished = false;
+    window.addEventListener("error", function (event) {
+      var status = document.getElementById("authStatus");
+      if (status) {
+        status.textContent = "JavaScript-virhe: " +
+          (event.message || "Sovelluksen skripti ei käynnistynyt") +
+          (event.lineno ? " (rivi " + event.lineno + ")" : "");
+      }
+    });
+    window.addEventListener("unhandledrejection", function (event) {
+      var status = document.getElementById("authStatus");
+      if (status) {
+        var reason = event.reason;
+        status.textContent = "Taustavirhe: " +
+          (reason && reason.message ? reason.message : String(reason));
+      }
+    });
+  </script>
+  <script type="text/javascript">
+    // Käynnistä sovellus ensin. Supabase-kirjasto ladataan tämän jälkeen
+    // asynkronisesti, jotta verkkopyyntö ei voi pysäyttää HTML-jäsennystä.
+    (async function startHuusholli() {
+    window.huusholliMainScriptStarted = true;
+    // Näytä selaimen JavaScript-virheet kirjautumisnäkymässä, jotta niitä ei tarvitse etsiä iPhonen kehittäjätyökaluista.
+    window.huusholliLoginReady = false;
+    function showHuusholliError(message) {
+      const status = document.getElementById("authStatus");
+      if (status) status.textContent = "Sovelluksen JavaScript-virhe: " + message;
+    }
+    window.addEventListener("error", event => {
+      const detail = event.message || (event.error && event.error.message) || "Tuntematon virhe";
+      showHuusholliError(detail + (event.lineno ? " (rivi " + event.lineno + ")" : ""));
+    });
+    window.addEventListener("unhandledrejection", event => {
+      const reason = event.reason;
+      showHuusholliError(reason && reason.message ? reason.message : String(reason || "Tuntematon taustavirhe"));
+    });
+    try {
+      await new Promise((resolve, reject) => {
+        if (window.supabase && typeof window.supabase.createClient === "function") {
+          resolve();
+          return;
+        }
+        const library = document.createElement("script");
+        library.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
+        library.onload = () => {
+          if (window.supabase && typeof window.supabase.createClient === "function") resolve();
+          else reject(new Error("Supabase-kirjautumiskirjasto latautui, mutta sen käynnistys epäonnistui."));
+        };
+        library.onerror = () => reject(new Error("Supabase-kirjaston lataus epäonnistui. Tarkista verkkoyhteys."));
+        document.head.appendChild(library);
+        setTimeout(() => reject(new Error("Supabase-kirjaston lataus kesti liian kauan. Yritä myöhemmin uudelleen.")), 12000);
+      });
+    } catch (libraryError) {
+      showHuusholliError(libraryError.message || "Kirjautumiskirjaston lataus epäonnistui.");
+      return;
+    }
+    window.addEventListener("error", event => {
+      const detail = event.message || (event.error && event.error.message) || "Tuntematon virhe";
+      showHuusholliError(detail + (event.lineno ? " (rivi " + event.lineno + ")" : ""));
+    });
+    window.addEventListener("unhandledrejection", event => {
+      const reason = event.reason;
+      showHuusholliError(reason && reason.message ? reason.message : String(reason || "Tuntematon taustavirhe"));
+    });
+    const SUPABASE_URL = "https://tsgeuwqkddnxbkmwacbe.supabase.co";
+    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_EXjUhdLYotLBL8JXWHwH5A_1bn3ylBZ";
+    let supabase = null;
+    try {
+      if (window.supabase && typeof window.supabase.createClient === "function") {
+        supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {auth:{storageKey:"huusholli-shared-auth-v1",persistSession:true,autoRefreshToken:true}});
+      } else {
+        document.getElementById("authStatus").textContent = "Kirjautumiskirjasto ei latautunut. Tarkista internetyhteys ja päivitä sivu.";
+      }
+    } catch (initError) {
+      console.error("Huusholli: Supabase-kirjaston käynnistys epäonnistui:", initError);
+      document.getElementById("authStatus").textContent = "Kirjautumisen käynnistys epäonnistui: " + (initError.message || "tuntematon virhe");
+    }
+    let currentUser = null;
+    let currentHouseholdId = null;
+    let realtimeChannel = null;
+    let cloudWriteTimer = null;
+    let applyingCloudState = false;
+    const STORAGE_KEY = "huusholli-v3";
+    const DAYS = ["Su","Ma","Ti","Ke","To","Pe","La"];
+    const LONG_DAYS = ["Sunnuntai","Maanantai","Tiistai","Keskiviikko","Torstai","Perjantai","Lauantai"];
+    const defaultState = {
+      householdName: "meidän koti",
+      tasks: [],
+      shopping: [],
+      events: [],
+      meals: {}
+    };
+    let state = loadState();
+    let calendarWeekOffset = 0;
+    let menuWeekOffset = 0;
+    let selectedDate = dateKey(new Date());
+
+    function loadState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+        return { ...defaultState, ...saved,
+          tasks: Array.isArray(saved.tasks) ? saved.tasks : [],
+          shopping: Array.isArray(saved.shopping) ? saved.shopping : [],
+          events: Array.isArray(saved.events) ? saved.events : [],
+          meals: saved.meals && typeof saved.meals === "object" ? saved.meals : {}
+        };
+      } catch { return structuredClone(defaultState); }
+    }
+    function save() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (currentHouseholdId && !applyingCloudState) {
+        clearTimeout(cloudWriteTimer);
+        cloudWriteTimer = setTimeout(saveCloudState, 500);
+      }
+    }
+    async function saveCloudState() {
+      lockExpired();
+      if (!currentHouseholdId || !currentUser || applyingCloudState) return;
+      const snapshot = JSON.parse(JSON.stringify(state));
+      const { error } = await supabase.from("household_state").upsert({
+        household_id: currentHouseholdId,
+        state: snapshot,
+        updated_by: currentUser.id,
+        updated_at: new Date().toISOString()
+      }, { onConflict: "household_id" });
+      if (error) setAuthStatus("Tallennus pilveen epäonnistui: " + error.message);
+    }
+    function setAuthStatus(message) { document.getElementById("authStatus").textContent = message || ""; }
+    async function connectHousehold(user) {
+      const target = "a4ee94b3-0839-4f3e-979f-6744eb8a3c3b";
+      if (!user || !user.is_anonymous) return false;
+      const {data: membership,error: memberError} = await supabase.from("household_members").select("access_expires_at").eq("household_id",target).eq("user_id",user.id).maybeSingle();
+      if (memberError) throw memberError;
+      if (!membership || !membership.access_expires_at || Date.parse(membership.access_expires_at) <= Date.now()) return false;
+      currentUser = user;
+      currentHouseholdId = target;
+      accessExpiry = Date.parse(membership.access_expires_at);
+      const { data: cloudRow, error: cloudError } = await supabase
+        .from("household_state").select("state").eq("household_id", currentHouseholdId).maybeSingle();
+      if (cloudError) throw cloudError;
+      if (cloudRow && cloudRow.state) {
+        applyingCloudState = true;
+        state = { ...defaultState, ...cloudRow.state,
+          tasks: Array.isArray(cloudRow.state.tasks) ? cloudRow.state.tasks : [],
+          shopping: Array.isArray(cloudRow.state.shopping) ? cloudRow.state.shopping : [],
+          events: Array.isArray(cloudRow.state.events) ? cloudRow.state.events : [],
+          meals: cloudRow.state.meals && typeof cloudRow.state.meals === "object" ? cloudRow.state.meals : {}
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        applyingCloudState = false;
+      } else {
+        throw new Error("Kotitalouden tietoja ei löytynyt. Tietoja ei korvattu.");
+      }
+      if (realtimeChannel) await supabase.removeChannel(realtimeChannel);
+      realtimeChannel = supabase.channel("household-state-" + currentHouseholdId)
+        .on("postgres_changes", { event: "*", schema: "public", table: "household_state", filter: "household_id=eq." + currentHouseholdId }, payload => {
+          if (payload.new && payload.new.state) {
+            applyingCloudState = true;
+            state = { ...defaultState, ...payload.new.state };
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            applyingCloudState = false;
+            renderHeader(); renderCalendar(); renderDetailCalendar(); renderTasks(); renderMeals(); renderShopping();
+          }
+        }).subscribe();
+      document.getElementById("authScreen").hidden = true;
+      scheduleExpiry();
+      renderHeader(); renderCalendar(); renderDetailCalendar(); renderTasks(); renderMeals(); renderShopping();
+    }
+    let accessExpiry = 0, expiryTimer;
+    function lockExpired() {
+      if (!accessExpiry || Date.now() < accessExpiry) return;
+      accessExpiry = 0; currentHouseholdId = null; currentUser = null;
+      clearTimeout(cloudWriteTimer);
+      if (realtimeChannel) { supabase.removeChannel(realtimeChannel); realtimeChannel = null; }
+      document.getElementById("authScreen").hidden = false;
+      setAuthStatus("Käyttöoikeus vanheni. Anna salasana uudelleen.");
+    }
+    function scheduleExpiry() {
+      clearTimeout(expiryTimer);
+      expiryTimer = setTimeout(() => { lockExpired(); if(accessExpiry) scheduleExpiry(); }, Math.max(0, Math.min(2147483647, accessExpiry-Date.now())));
+    }
+    document.addEventListener("visibilitychange", lockExpired);
+    const button = document.getElementById("authSubmit");
+    document.getElementById("authForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      if (button.disabled) return;
+      button.disabled = true; button.textContent = "Avataan…"; setAuthStatus("");
+      const field = document.getElementById("authPassword");
+      const password = field.value; field.value = "";
+      try {
+        let {data,error} = await supabase.auth.getSession();
+        if(error) throw error;
+        let user = data.session?.user;
+        if (!user?.is_anonymous) {
+          const result = await supabase.auth.signInAnonymously();
+          if(result.error) throw result.error;
+          user = result.data.user;
+        }
+        const result = await supabase.rpc("unlock_household", {shared_password:password});
+        if(result.error) throw result.error;
+        if(result.data !== true) throw new Error("Salasana ei kelpaa tai kirjautuminen on väliaikaisesti lukittu.");
+        if(await connectHousehold(user) === false) throw new Error("Käyttöoikeutta ei löytynyt.");
+      } catch(err) { setAuthStatus(err.message || "Kirjautuminen epäonnistui."); }
+      finally { button.disabled = false; button.textContent = "Avaa huusholli"; }
+    });
+    window.huusholliLoginReady = true;
+    window.huusholliMainScriptFinished = true;
+    if (supabase) {
+      supabase.auth.getSession().then(async ({data,error}) => {
+        if(error) throw error;
+        if(data.session?.user?.is_anonymous) await connectHousehold(data.session.user);
+        setAuthStatus("");
+      }).catch(err => setAuthStatus(err.message)).finally(() => {button.disabled=false;});
+    }
+    function dateKey(date) {
+      const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+    }
+    function fromKey(key) { const [y,m,d] = key.split("-").map(Number); return new Date(y,m-1,d); }
+    function mondayOf(date) {
+      const d = new Date(date.getFullYear(),date.getMonth(),date.getDate());
+      const shift = (d.getDay()+6)%7; d.setDate(d.getDate()-shift); return d;
+    }
+    function weekStart(offset) { const d = mondayOf(new Date()); d.setDate(d.getDate()+offset*7); return d; }
+    function fmtDate(date, opts={day:"numeric",month:"numeric"}) {
+      return new Intl.DateTimeFormat("fi-FI",opts).format(date);
+    }
+    function escapeHTML(value) {
+      return String(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+    }
+    function renderHeader() {
+      document.getElementById("householdTitle").textContent = `${state.householdName || "meidän koti"} ♡`;
+      document.getElementById("householdName").value = state.householdName || "";
+    }
+    function renderCalendar() {
+      const start = weekStart(calendarWeekOffset);
+      const monthLabel = new Intl.DateTimeFormat("fi-FI",{month:"long",year:"numeric"}).format(start);
+      document.getElementById("calendarMonth").textContent = monthLabel.charAt(0).toUpperCase()+monthLabel.slice(1);
+      const days = document.getElementById("weekDays"); days.innerHTML = "";
+      for (let i=0;i<7;i++) { const d=new Date(start); d.setDate(start.getDate()+i); const key=dateKey(d); const btn=document.createElement("button"); btn.className="day-chip"+(key===selectedDate?" selected":""); btn.innerHTML=`<span class="dow">${["MA","TI","KE","TO","PE","LA","SU"][i]}</span><span class="date">${d.getDate()}</span>`; btn.addEventListener("click",()=>{selectedDate=key;renderCalendar();renderDetailCalendar();}); days.appendChild(btn); }
+      renderSelectedEvents("eventList","selectedDateTitle",false);
+    }
+    function renderSelectedEvents(listId,titleId,detail) {
+      const selected=fromKey(selectedDate); document.getElementById(titleId).textContent=`${LONG_DAYS[selected.getDay()]} ${fmtDate(selected,{day:"numeric",month:"long"})}`;
+      const events=state.events.filter(e=>e.date===selectedDate).sort((a,b)=>(a.time||"").localeCompare(b.time||"")); const list=document.getElementById(listId); list.innerHTML=events.length?"":'<div class="empty">Ei vielä tapahtumia tälle päivälle.</div>';
+      events.forEach(event=>{const row=document.createElement("div");row.className="event-row";row.innerHTML=`<span class="event-time">${escapeHTML(event.time||"—")}</span><span class="event-name">${escapeHTML(event.name)}</span><button class="delete-mini" aria-label="Poista tapahtuma">×</button>`;row.querySelector("button").addEventListener("click",()=>{state.events=state.events.filter(e=>e.id!==event.id);save();renderCalendar();renderDetailCalendar();});list.appendChild(row);});
+    }
+    function renderDetailCalendar() {
+      const month=monthCursor; const first=new Date(month.getFullYear(),month.getMonth(),1); const offset=(first.getDay()+6)%7; const grid=document.getElementById("monthGrid"); grid.innerHTML="";
+      document.getElementById("monthTitle").textContent=new Intl.DateTimeFormat("fi-FI",{month:"long",year:"numeric"}).format(month);
+      const today=dateKey(new Date()); const count=Math.ceil((offset+new Date(month.getFullYear(),month.getMonth()+1,0).getDate())/7)*7;
+      for(let i=0;i<count;i++){const d=new Date(first);d.setDate(1-offset+i);const key=dateKey(d);const b=document.createElement("button");b.className="month-cell"+(d.getMonth()!==month.getMonth()?" muted":"")+(key===today?" today":"")+(key===selectedDate?" chosen":"")+(state.events.some(e=>e.date===key)?" has-events":"");b.textContent=d.getDate();b.addEventListener("click",()=>{selectedDate=key;calendarWeekOffset=Math.round((mondayOf(d)-mondayOf(new Date()))/604800000);renderCalendar();renderDetailCalendar();});grid.appendChild(b);}
+      renderSelectedEvents("detailEventList","detailDateTitle",true);
+    }
+    function buildTaskList(listId,limit) {
+      const list=document.getElementById(listId); list.innerHTML=""; const tasks=limit?state.tasks.slice(0,limit):state.tasks;
+      if(!tasks.length) list.innerHTML='<li class="empty">Ei tehtäviä vielä – lisää ensimmäinen.</li>';
+      tasks.forEach(task=>{const li=document.createElement("li");li.className="task-item"+(task.done?" done":"");li.innerHTML=`<input class="check" type="checkbox" ${task.done?"checked":""} aria-label="Merkitse tehdyksi"><span class="item-text">${escapeHTML(task.text)}</span><button class="remove-button" aria-label="Poista tehtävä">×</button>`;li.querySelector("input").addEventListener("change",e=>{task.done=e.target.checked;save();renderTasks();});li.querySelector("button").addEventListener("click",()=>{state.tasks=state.tasks.filter(t=>t.id!==task.id);save();renderTasks();});list.appendChild(li);});
+    }
+    function renderTasks(){buildTaskList("taskList",3);buildTaskList("taskListFull",0);}
+    function weekKey(date) { return dateKey(mondayOf(date)); }
+    function renderTodayMeal(){
+      const key=dateKey(new Date()); const meals=state.meals[key]||[]; const wrap=document.getElementById("menuToday"); wrap.innerHTML="";
+      if(!meals.length){wrap.innerHTML='<div class="empty">Tälle päivälle ei ole vielä suunniteltu ateriaa.</div>';return;}
+      meals.forEach(meal=>{const row=document.createElement("div");row.className="meal-entry";row.innerHTML=`<div class="meal-title">${escapeHTML(meal.name)}</div>${meal.ingredients.length?`<div class="meal-ingredients">${escapeHTML(meal.ingredients.join(", "))}</div>`:""}`;wrap.appendChild(row);});
+    }
+    function renderMeals() {
+      renderTodayMeal();
+      const start=weekStart(menuWeekOffset);
+      const end=new Date(start); end.setDate(start.getDate()+6);
+      document.getElementById("menuWeekLabel").textContent=`${fmtDate(start)} – ${fmtDate(end)}`;
+      const wrap=document.getElementById("mealPlanner"); wrap.innerHTML="";
+      for(let i=0;i<7;i++){
+        const d=new Date(start); d.setDate(start.getDate()+i);
+        const key=dateKey(d);
+        const meals=state.meals[key] || [];
+        const day=document.createElement("div"); day.className="menu-day";
+        day.innerHTML=`<div class="menu-day-head"><span class="menu-day-name">${["MAANANTAI","TIISTAI","KESKIVIIKKO","TORSTAI","PERJANTAI","LAUANTAI","SUNNUNTAI"][i]} ${d.getDate()}.${d.getMonth()+1}.</span><span class="section-note">${meals.length ? meals.length+" ateriaa" : ""}</span></div><div class="meal-entries"></div><div class="meal-form"><input class="meal-name" placeholder="Aterian nimi..." maxlength="80"><input class="meal-ingredients" placeholder="Raaka-aineet pilkuilla eroteltuna..." maxlength="300"><button class="add-button">Lisää ateria</button></div>`;
+        const entries=day.querySelector(".meal-entries");
+        if(!meals.length) entries.innerHTML='<div class="empty">Ei suunniteltuja aterioita.</div>';
+        meals.forEach(meal=>{
+          const entry=document.createElement("div"); entry.className="meal-entry";
+          entry.innerHTML=`<div class="meal-title">${escapeHTML(meal.name)}</div><div class="meal-ingredients">${meal.ingredients.length ? escapeHTML(meal.ingredients.join(", ")) : "Ei kirjattuja raaka-aineita"}</div><div class="meal-actions"><button class="edit-meal">Muokkaa</button><button class="delete-meal">Poista</button></div>`;
+          entry.querySelector(".edit-meal").addEventListener("click",()=>{
+            const newName=prompt("Aterian nimi",meal.name); if(newName===null) return;
+            const newIngredients=prompt("Raaka-aineet pilkuilla eroteltuna",meal.ingredients.join(", ")); if(newIngredients===null) return;
+            meal.name=newName.trim() || meal.name;
+            meal.ingredients=newIngredients.split(",").map(x=>x.trim()).filter(Boolean);
+            save();renderMeals();
+          });
+          entry.querySelector(".delete-meal").addEventListener("click",()=>{
+            if(!confirm("Poistetaanko ateria menusta?")) return;
+            state.meals[key]=meals.filter(m=>m.id!==meal.id); save();renderMeals();
+          });
+          entries.appendChild(entry);
+        });
+        day.querySelector(".add-button").addEventListener("click",()=>{
+          const name=day.querySelector(".meal-name").value.trim();
+          const ingredients=day.querySelector(".meal-ingredients").value.split(",").map(x=>x.trim()).filter(Boolean);
+          if(!name){day.querySelector(".meal-name").focus();return;}
+          if(!state.meals[key]) state.meals[key]=[];
+          state.meals[key].push({id:makeId(),name,ingredients});
+          save();renderMeals();
+        });
+        wrap.appendChild(day);
+      }
+    }
+    function buildShoppingList(listId,limit){
+      const list=document.getElementById(listId);list.innerHTML="";const items=limit?state.shopping.slice(0,limit):state.shopping;
+      if(!items.length)list.innerHTML='<li class="empty">Kauppalista on vielä tyhjä.</li>';
+      items.forEach(item=>{const li=document.createElement("li");li.className="shopping-item"+(item.done?" done":"");li.innerHTML=`<input class="check" type="checkbox" ${item.done?"checked":""} aria-label="Merkitse ostetuksi"><span class="item-text">${escapeHTML(item.text)}</span><button class="remove-button" aria-label="Poista tuote">×</button>`;li.querySelector("input").addEventListener("change",e=>{item.done=e.target.checked;save();renderShopping();});li.querySelector("button").addEventListener("click",()=>{state.shopping=state.shopping.filter(x=>x.id!==item.id);save();renderShopping();});list.appendChild(li);});
+    }
+    function renderShopping(){buildShoppingList("shoppingList",4);buildShoppingList("shoppingListFull",0);const remaining=state.shopping.filter(x=>!x.done).length;document.getElementById("shoppingCount").textContent=`${remaining} ostettavaa`;document.getElementById("shoppingCountFull").textContent=`${remaining} ostettavaa · ${state.shopping.length} yhteensä`;}
+    function makeId(){return `${Date.now()}-${Math.random().toString(16).slice(2)}`;}
+    function addTask(){const input=document.getElementById("taskInputFull"),text=input.value.trim();if(!text)return;state.tasks.push({id:makeId(),text,done:false});input.value="";save();renderTasks();}
+    function addShopping(){const input=document.getElementById("shoppingInputFull"),text=input.value.trim();if(!text)return;state.shopping.push({id:makeId(),text,done:false});input.value="";save();renderShopping();}
+    function importMenuIngredients(){
+      const start=weekStart(menuWeekOffset);
+      const added=[];
+      for(let i=0;i<7;i++){
+        const d=new Date(start);d.setDate(start.getDate()+i);
+        (state.meals[dateKey(d)]||[]).forEach(meal=>meal.ingredients.forEach(ingredient=>added.push(ingredient)));
+      }
+      if(!added.length){alert("Tämän viikon menuun ei ole lisätty raaka-aineita.");return;}
+      const existing=new Set(state.shopping.map(x=>x.text.trim().toLocaleLowerCase("fi")));
+      let count=0;
+      added.forEach(text=>{
+        const normalized=text.trim().toLocaleLowerCase("fi");
+        if(normalized && !existing.has(normalized)){
+          state.shopping.push({id:makeId(),text:text.trim(),done:false});
+          existing.add(normalized);count++;
+        }
+      });
+      save();renderShopping();
+      alert(count ? `${count} tuotetta lisättiin kauppalistalle. Voit täydentää listaa vapaasti.` : "Kaikki menun raaka-aineet löytyivät jo kauppalistalta.");
+    }
+
+    document.getElementById("settingsToggle").addEventListener("click",()=>document.getElementById("settingsPanel").classList.toggle("open"));
+    document.getElementById("saveHousehold").addEventListener("click",()=>{
+      const value=document.getElementById("householdName").value.trim();
+      if(!value)return;
+      state.householdName=value;save();renderHeader();document.getElementById("settingsPanel").classList.remove("open");
+    });
+    let monthCursor=new Date(new Date().getFullYear(),new Date().getMonth(),1);
+    function showPage(name){document.querySelectorAll(".page-view").forEach(el=>el.classList.remove("active"));document.getElementById(name+"Page").classList.add("active");document.querySelectorAll(".main-nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===name));if(name==="calendar")renderDetailCalendar();if(name==="tasks")renderTasks();if(name==="menu")renderMeals();if(name==="shopping")renderShopping();window.scrollTo({top:0,behavior:"smooth"});}
+    document.querySelectorAll(".main-nav button").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
+    document.querySelectorAll("[data-open-page]").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.openPage)));
+    document.getElementById("prevWeek").addEventListener("click",()=>{calendarWeekOffset--;selectedDate=dateKey(weekStart(calendarWeekOffset));renderCalendar();renderDetailCalendar();});
+    document.getElementById("nextWeek").addEventListener("click",()=>{calendarWeekOffset++;selectedDate=dateKey(weekStart(calendarWeekOffset));renderCalendar();renderDetailCalendar();});
+    document.getElementById("monthPrev").addEventListener("click",()=>{monthCursor.setMonth(monthCursor.getMonth()-1);renderDetailCalendar();});
+    document.getElementById("monthNext").addEventListener("click",()=>{monthCursor.setMonth(monthCursor.getMonth()+1);renderDetailCalendar();});
+    document.getElementById("menuPrev").addEventListener("click",()=>{menuWeekOffset--;renderMeals();});
+    document.getElementById("menuNext").addEventListener("click",()=>{menuWeekOffset++;renderMeals();});
+    document.getElementById("addTaskFull").addEventListener("click",addTask);
+    document.getElementById("taskInputFull").addEventListener("keydown",e=>{if(e.key==="Enter")addTask();});
+    document.getElementById("addShoppingFull").addEventListener("click",addShopping);
+    document.getElementById("shoppingInputFull").addEventListener("keydown",e=>{if(e.key==="Enter")addShopping();});
+    function addDetailEvent(){const name=document.getElementById("detailEventName"),time=document.getElementById("detailEventTime");if(!name.value.trim())return;state.events.push({id:makeId(),date:selectedDate,time:time.value,name:name.value.trim()});name.value="";time.value="";save();renderCalendar();renderDetailCalendar();}
+    document.getElementById("detailAddEvent").addEventListener("click",addDetailEvent);
+    document.getElementById("detailEventName").addEventListener("keydown",e=>{if(e.key==="Enter")addDetailEvent();});
+    document.getElementById("makeShoppingList").addEventListener("click",importMenuIngredients);
+    document.getElementById("clearBought").addEventListener("click",()=>{
+      state.shopping=state.shopping.filter(x=>!x.done);save();renderShopping();
+    });
+
+    renderHeader();renderCalendar();renderDetailCalendar();renderTasks();renderMeals();renderShopping();
+    })().catch(error => {
+      const status = document.getElementById("authStatus");
+      if (status) status.textContent = "Sovelluksen käynnistysvirhe: " + (error && error.message ? error.message : String(error));
+      console.error("Huusholli käynnistysvirhe:", error);
+    });
+  </script>
+</body>
+</html>
