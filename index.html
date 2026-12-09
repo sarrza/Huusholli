@@ -322,14 +322,44 @@
       }
     });
   </script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="document.getElementById('authStatus').textContent = 'Kirjautumiskirjaston lataus epäonnistui. Tarkista internetyhteys ja päivitä sivu.';"></script>
   <script>
+    // Käynnistä sovellus ensin. Supabase-kirjasto ladataan tämän jälkeen
+    // asynkronisesti, jotta verkkopyyntö ei voi pysäyttää HTML-jäsennystä.
+    (async function startHuusholli() {
     window.huusholliMainScriptStarted = true;
     // Näytä selaimen JavaScript-virheet kirjautumisnäkymässä, jotta niitä ei tarvitse etsiä iPhonen kehittäjätyökaluista.
     window.huusholliLoginReady = false;
     function showHuusholliError(message) {
       const status = document.getElementById("authStatus");
       if (status) status.textContent = "Sovelluksen JavaScript-virhe: " + message;
+    }
+    window.addEventListener("error", event => {
+      const detail = event.message || (event.error && event.error.message) || "Tuntematon virhe";
+      showHuusholliError(detail + (event.lineno ? " (rivi " + event.lineno + ")" : ""));
+    });
+    window.addEventListener("unhandledrejection", event => {
+      const reason = event.reason;
+      showHuusholliError(reason && reason.message ? reason.message : String(reason || "Tuntematon taustavirhe"));
+    });
+    try {
+      await new Promise((resolve, reject) => {
+        if (window.supabase && typeof window.supabase.createClient === "function") {
+          resolve();
+          return;
+        }
+        const library = document.createElement("script");
+        library.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
+        library.onload = () => {
+          if (window.supabase && typeof window.supabase.createClient === "function") resolve();
+          else reject(new Error("Supabase-kirjautumiskirjasto latautui, mutta sen käynnistys epäonnistui."));
+        };
+        library.onerror = () => reject(new Error("Supabase-kirjaston lataus epäonnistui. Tarkista verkkoyhteys."));
+        document.head.appendChild(library);
+        setTimeout(() => reject(new Error("Supabase-kirjaston lataus kesti liian kauan. Yritä myöhemmin uudelleen.")), 12000);
+      });
+    } catch (libraryError) {
+      showHuusholliError(libraryError.message || "Kirjautumiskirjaston lataus epäonnistui.");
+      return;
     }
     window.addEventListener("error", event => {
       const detail = event.message || (event.error && event.error.message) || "Tuntematon virhe";
@@ -638,6 +668,11 @@
     });
 
     renderHeader();renderCalendar();renderDetailCalendar();renderTasks();renderMeals();renderShopping();
+    })().catch(error => {
+      const status = document.getElementById("authStatus");
+      if (status) status.textContent = "Sovelluksen käynnistysvirhe: " + (error && error.message ? error.message : String(error));
+      console.error("Huusholli käynnistysvirhe:", error);
+    });
   </script>
 </body>
 </html>
