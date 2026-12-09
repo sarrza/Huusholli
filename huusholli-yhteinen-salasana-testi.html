@@ -482,6 +482,8 @@
             renderHeader(); renderCalendar(); renderDetailCalendar(); renderTasks(); renderMeals(); renderShopping();
           }
         }).subscribe();
+      document.querySelector("main.app").removeAttribute("inert");
+      document.querySelector("main.app").removeAttribute("aria-hidden");
       document.getElementById("authScreen").hidden = true;
       scheduleExpiry();
       renderHeader(); renderCalendar(); renderDetailCalendar(); renderTasks(); renderMeals(); renderShopping();
@@ -492,6 +494,8 @@
       accessExpiry = 0; currentHouseholdId = null; currentUser = null;
       clearTimeout(cloudWriteTimer);
       if (realtimeChannel) { supabase.removeChannel(realtimeChannel); realtimeChannel = null; }
+      document.querySelector("main.app").setAttribute("inert", "");
+      document.querySelector("main.app").setAttribute("aria-hidden", "true");
       document.getElementById("authScreen").hidden = false;
       setAuthStatus("Käyttöoikeus vanheni. Anna salasana uudelleen.");
     }
